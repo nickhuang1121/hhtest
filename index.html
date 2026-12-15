@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>ASHFALL ｜灰燼戰線</title>
+<meta name="description" content="駕駛第七騎士團的先鋒機甲，在燃燒的赫利昂平原突破封鎖、守住信標，呼叫軌道艦隊迎戰巨像。">
+<link rel="icon" href="./mark.svg">
+<link rel="preload" href="./knight.webp" as="image">
+<link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="vol" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8.5q3 3.5 0 7M18 5q6.5 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3.5 10V4H10m4 0h6.5v6m0 4v6H14m-4 0H3.5v-6"/></symbol>
+<symbol id="guide" viewBox="0 0 24 24"><path d="M3 4h7l2 2 2-2h7v15h-7l-2 2-2-2H3zm9 2v15M6 8h3m6 0h3M6 12h3m6 0h3"/></symbol>
+<symbol id="config" viewBox="0 0 24 24"><path d="M3 5h5m4 0h9M3 12h11m4 0h3M3 19h5m4 0h9"/><circle cx="10" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></symbol>
+<symbol id="start" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 2v20l16-10z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><path stroke-width="4" d="M8 4v16m8-16v16"/></symbol>
+<symbol id="dash" viewBox="0 0 24 24"><path stroke-width="2.6" d="m4 4 7 8-7 8m9-16 7 8-7 8"/></symbol>
+<symbol id="pulse" viewBox="0 0 24 24"><path d="M1 12h6l3-8 4 16 3-8h6m-4-4a8 8 0 0 0-5-4M5 16a8 8 0 0 0 5 4"/></symbol>
+<symbol id="strike" viewBox="0 0 24 24"><path d="m6 3 5 13m7-13-5 13m-1-15v11M6 14c-8 3-3 7 6 7s14-4 6-7"/></symbol>
+</svg>
+<main>
+<canvas id="view"></canvas>
+<section id="home">
+  <div class="art"></div><canvas id="dust"></canvas>
+  <div class="brand"><img src="./mark.svg" alt=""> <span>VII <i></i> EXPEDITIONARY ORDER</span></div>
+  <div class="intro">
+    <h1 aria-label="ASHFALL 灰燼戰線">
+      <span class="wordmark">ASHFALL</span>
+      <span class="subtit"><b></b>灰 燼 戰 線<b></b></span>
+    </h1>
+    <nav>
+      <button class="primary" id="startGame"><svg><use href="#start"/></svg>開始戰役<span class="chev">❯❯</span></button>
+      <button data-show="instructions"><svg><use href="#guide"/></svg>作戰指南</button>
+      <button data-show="options"><svg><use href="#config"/></svg>遊戲設定</button>
+    </nav>
+  </div>
+  <div class="footer"><span class="status"><i></i>系統就緒</span><span id="record"></span><span class="version">V 1.0.0</span></div>
+</section>
+<div id="tools"><button id="audio" aria-label="音效" title="音效 (M)"><svg><use href="#vol"/></svg></button><button id="full" aria-label="全螢幕" title="全螢幕 (F)"><svg><use href="#expand"/></svg></button></div>
+<section id="game" hidden>
+  <canvas id="display"></canvas>
+  <div id="ops"><small id="phase"></small><strong id="objective"></strong><div id="taskbar"><i></i></div></div>
+  <button id="pauseButton" aria-label="暫停"><svg><use href="#pause"/></svg></button>
+  <div id="boss" hidden>焚星巨像 <span>COLOSSUS</span><div class="bar"><i></i></div></div>
+  <div id="notice"><small></small><strong></strong></div>
+  <div id="armor"><small>機體裝甲 <em>VII</em></small><div class="hpline"><span id="hp"></span><span class="hpmax">/ 100</span></div><div class="bar"><i></i></div></div>
+  <div id="abilities">
+    <button id="boost"><svg><use href="#dash"/></svg><span>疾衝</span><kbd>⇧</kbd><i></i></button>
+    <button id="wave"><svg><use href="#pulse"/></svg><span>震波</span><kbd>E</kbd><i></i></button>
+    <button id="orbital"><svg><use href="#strike"/></svg><span>軌道支援</span><kbd>Q</kbd><i></i></button>
+  </div>
+  <div id="hint"></div>
+  <div id="mobile"><div id="stick"><b></b></div><button id="fire">射擊</button></div>
+</section>
+<section class="shade" id="overlay" hidden>
+  <article id="instructions" hidden>
+    <button class="close" aria-label="關閉"><svg><use href="#close"/></svg></button>
+    <small>FIELD MANUAL　 /　 07</small><h2>作戰指南</h2>
+    <p>你是第七騎士團的先鋒。擊潰前線守軍，進入藍色信標區域守住連線，最後摧毀焚星巨像。</p>
+    <div class="controls">
+      <span><kbd>W A S D</kbd> 移動</span><span><kbd>滑鼠</kbd> 轉向瞄準</span>
+      <span><kbd>左鍵</kbd> 按住連射</span><span><kbd>右鍵</kbd> 聚焦瞄準</span>
+      <span><kbd>Shift</kbd> 疾衝閃避</span><span><kbd>E</kbd> 近距離震波</span>
+      <span><kbd>Q</kbd> 召喚軌道光束</span><span><kbd>Esc</kbd> 暫停</span>
+    </div>
+    <p class="touchHelp">觸控操作可用左側搖桿移動，滑動右側轉向，按住射擊鍵連射。建議橫向遊玩。</p>
+    <p>連續命中能為艦隊充能。裝甲會在脫離交火後逐步修復。避開紅色落點，危急時用震波清除來襲光彈。</p>
+    <button class="primary closeText">了解</button>
+  </article>
+  <article id="options" hidden>
+    <button class="close" aria-label="關閉"><svg><use href="#close"/></svg></button>
+    <small>CONFIGURATION</small><h2>遊戲設定</h2>
+    <label>戰役難度<select id="level"><option value="0">新兵</option><option value="1" selected>標準</option><option value="2">精英</option></select></label>
+    <label>畫面品質<select id="quality"><option value="0">效能</option><option value="1" selected>平衡</option><option value="2">高畫質</option></select></label>
+    <label>瞄準靈敏度<input id="sense" type="range" min="25" max="200" value="90"></label>
+    <label>鏡頭震動<input id="shake" type="checkbox" checked></label>
+    <label>音樂與音效<input id="sound" type="checkbox" checked></label>
+    <button class="primary closeText">完成</button>
+  </article>
+  <article id="pausePanel" hidden>
+    <small>MISSION PAUSED</small><h2>戰役暫停</h2>
+    <nav><button class="primary" id="resume"><svg><use href="#start"/></svg>繼續戰役</button><button data-show="instructions">作戰指南</button><button data-show="options">遊戲設定</button><button class="quit">返回主選單</button></nav>
+  </article>
+  <article id="endPanel" hidden>
+    <small></small><h2></h2><p></p><div id="stats"></div>
+    <nav><button class="primary" id="restart">再次出擊</button><button class="quit">返回主選單</button></nav>
+  </article>
+  <article id="error" hidden><h2>無法啟動戰役</h2><p></p><button class="primary" onclick="location.reload()">重新載入</button></article>
+</section>
+<section id="loading" hidden><img src="./mark.svg" alt="">正在部署先鋒小隊</section>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body></html>

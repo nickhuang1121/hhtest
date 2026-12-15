@@ -1,0 +1,22 @@
+{
+  "name": "ashfall-front",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build --base=./ --outDir docs",
+    "preview": "vite preview --outDir docs --host 127.0.0.1",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/noto-serif-tc": "^5.3.2",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "^5.2.5",
+    "@fontsource/teko": "^5.2.5",
+    "vite": "^7.3.0"
+  }
+}
