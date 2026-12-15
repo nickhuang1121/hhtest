@@ -1,3 +1,4 @@
+import {director,pilot} from './director.js'
 import {Battle} from './battle.js'
 import {makeHUD} from './hud.js'
 import {Sound} from './sound.js'
@@ -9,7 +10,7 @@ const viewport=$('#view')
 const sound=new Sound()
 const hud=makeHUD()
 const touch=matchMedia('(pointer:coarse)').matches
-let view,game,mode='home',panel=null,finish=0,prev=0,hadLock=false,stats=false
+let movie=null,view,game,mode='home',panel=null,finish=0,prev=0,hadLock=false,stats=false
 const keys=new Set()
 const input={x:0,y:0,yaw:0,pitch:-.044,fire:false,focus:false}
 const opts={level:1,quality:touch?0:1,shake:true,sound:true,sense:90}
@@ -116,14 +117,14 @@ function release(){
 }
 document.addEventListener('pointerlockchange',()=>{
   if(locked()){
-    if(mode==='battle'||mode==='loading')hadLock=true
+    if(!movie && (mode==='battle'||mode==='loading'))hadLock=true
     else release()
   }else if(hadLock && mode==='battle'){
     hadLock=false;pause()
   }
 })
 function home(){
-  mode='home';release();modal(null);sound.setPaused(true)
+  mode='home';movie=null;show('#film',false);release();modal(null);sound.setPaused(true)
   show('#home');show('#game',false);show('#loading',false)
   status()
 }
@@ -133,10 +134,11 @@ function error(e){
   $('#error p').textContent='請確認 Safari 能使用 WebGL 2，並重新載入。 '+String(e.message||e).slice(0,320)
   modal('error')
 }
-async function start(){
+async function start(spectate=false){
   if(mode==='loading')return
+  movie=spectate?director():null
   mode='loading';modal(null);show('#game',false);show('#loading')
-  clearInput();capture()
+  clearInput();if(!movie)capture()
   input.yaw=0;input.pitch=-.044
   sound.start()
   try{
@@ -147,15 +149,17 @@ async function start(){
     }
     view.reset();hud.reset()
     game=new Battle(opts.level,(...args)=>{view.event(...args);hud.event(...args)})
-    view.aim(game,input,0);view.render(game,0)
+    if(movie)movie(view.camera,game,0);else view.aim(game,input,0)
+    view.render(game,0)
     prev=performance.now()
-    show('#home',false);show('#loading',false);show('#game')
+    show('#home',false);show('#loading',false);show('#game',!movie);show('#film',!!movie)
     finish=0;mode='battle'
     sound.setPaused(false);sound.play('stage')
   }catch(e){error(e)}
 }
 function pause(){
   if(mode!=='battle')return
+  if(movie){home();return}
   mode='pause';release()
   sound.setPaused(true);modal('pausePanel')
 }
@@ -166,6 +170,7 @@ function resume(){
   sound.start();sound.setPaused(false)
 }
 function end(){
+  if(movie){home();return}
   mode='end';release();sound.setPaused(true);sound.play(game.result)
   const win=game.result==='victory',n=game.points
   if(win && n>(opts.record||0)){opts.record=n;save()}
@@ -176,7 +181,8 @@ function end(){
   $('#stats').innerHTML='<span>擊破<b>'+game.kills+'</b></span><span>時間<b>'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'</b></span><span>戰績<b>'+n.toLocaleString()+'</b></span>'
   modal('endPanel')
 }
-on('#startGame',start);on('#restart',start);on('#pauseButton',pause);on('#resume',resume)
+on('#observe',()=>start(true));on('#leave',home)
+on('#startGame',()=>start());on('#restart',()=>start());on('#pauseButton',pause);on('#resume',resume)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('blur',pause)
 window.addEventListener('resize',()=>{view?.resize();hud.resize()})
@@ -193,11 +199,12 @@ window.addEventListener('keydown',e=>{
   if(k==='KeyF'){fullscreen();return}
   if(k==='Backquote'){stats=!stats;return}
   if(mode!=='battle')return
+  if(k==='KeyJ')input.fire=true
   if(abilities[k])input[abilities[k]]=true
   keys.add(k)
   if(k.startsWith('Arrow')||k==='Space')e.preventDefault()
 })
-window.addEventListener('keyup',e=>keys.delete(e.code))
+window.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyJ')input.fire=false})
 viewport.addEventListener('contextmenu',e=>e.preventDefault())
 viewport.addEventListener('pointerdown',e=>{
   if(mode!=='battle')return
@@ -252,11 +259,12 @@ function frame(time){
       input.y=down('KeyW')-down('KeyS')+stickY
       const rate=dt*(input.focus?300:630)
       look((down('ArrowRight')-down('ArrowLeft'))*rate,(down('ArrowDown')-down('ArrowUp'))*rate)
-      const ray=view.aim(game,input,dt)
+      const ray=movie?null:view.aim(game,input,dt)
       if(!game.result){
         const steps=Math.max(1,Math.ceil(dt*60))
         for(let i=0;i<steps;i++){
-          game.advance(dt/steps,input,ray)
+          if(movie)pilot(game,dt/steps)
+          else game.advance(dt/steps,input,ray)
           input.boost=input.wave=input.orbital=false
         }
         sound.setIntensity(.3+game.stage*.23+Math.min(.25,game.foes.length*.032))
@@ -265,8 +273,13 @@ function frame(time){
         finish+=dt
         if(finish>(game.result==='victory'?1.66:.6))end()
       }
+      if(movie){
+        movie(view.camera,game,finish)
+        const label=game.result?(game.result==='victory'?'城門已奪回':'軍團撤退'):['Ⅰ　灰燼防線','Ⅱ　信標爭奪戰','Ⅲ　焚星巨像'][game.stage]
+        if($('#caption').textContent!==label)$('#caption').textContent=label
+      }
       view.render(game,dt)
-      hud.draw(game,view.camera,dt,locked(),stats?view.fps:0)
+      if(!movie)hud.draw(game,view.camera,dt,locked(),stats?view.fps:0)
     }catch(e){error(e)}
   }
   requestAnimationFrame(frame)

@@ -39,7 +39,8 @@
       <button data-show="options"><svg><use href="#config"/></svg>遊戲設定</button>
     </nav>
   </div>
-  <div class="footer"><span class="status"><i></i>系統就緒</span><span id="record"></span><span class="version">V 1.0.0</span></div>
+  <div class="footer"><span class="status"><i></i>系統就緒</span><span id="record"></span></div>
+  <button id="observe"><svg viewBox="0 0 24 24"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7S19 19 12 19 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.4"/></svg>觀戰模式</button>
 </section>
 <div id="tools"><button id="audio" aria-label="音效" title="音效 (M)"><svg><use href="#vol"/></svg></button><button id="full" aria-label="全螢幕" title="全螢幕 (F)"><svg><use href="#expand"/></svg></button></div>
 <section id="game" hidden>
@@ -57,6 +58,7 @@
   <div id="hint"></div>
   <div id="mobile"><div id="stick"><b></b></div><button id="fire">射擊</button></div>
 </section>
+<section id="film" hidden><span id="caption"></span><button id="leave">結束觀戰 <svg><use href="#close"/></svg></button></section>
 <section class="shade" id="overlay" hidden>
   <article id="instructions" hidden>
     <button class="close" aria-label="關閉"><svg><use href="#close"/></svg></button>
@@ -64,7 +66,7 @@
     <p>你是第七騎士團的先鋒。擊潰前線守軍，進入藍色信標區域守住連線，最後摧毀焚星巨像。</p>
     <div class="controls">
       <span><kbd>W A S D</kbd> 移動</span><span><kbd>滑鼠</kbd> 轉向瞄準</span>
-      <span><kbd>左鍵</kbd> 按住連射</span><span><kbd>右鍵</kbd> 聚焦瞄準</span>
+      <span><kbd>左鍵 / J</kbd> 按住連射</span><span><kbd>右鍵</kbd> 聚焦瞄準</span>
       <span><kbd>Shift</kbd> 疾衝閃避</span><span><kbd>E</kbd> 近距離震波</span>
       <span><kbd>Q</kbd> 召喚軌道光束</span><span><kbd>Esc</kbd> 暫停</span>
     </div>

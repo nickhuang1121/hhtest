@@ -63,7 +63,7 @@ function paint(hostile) {
   mask.needsUpdate = true;
   const m = new THREE.MeshStandardMaterial({
     vertexColors:true, metalness:.4, roughness:.74, map:patina, roughnessMap:patina,
-    emissiveMap:mask, emissive:hostile?0xff260b:0x16c8ff, emissiveIntensity:3.1
+    emissiveMap:mask, emissive:hostile?0xff260b:0x00a8f2, emissiveIntensity:1.82
   });
   materials.set(hostile,m);
   return m;

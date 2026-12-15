@@ -215,3 +215,17 @@ test('a pulse clears nearby incoming bolts but leaves distant bolts in flight', 
   assert.equal(b.hero.hp,100)
   assert.deepEqual(b.bolts,[far])
 })
+
+test('spectator pilot can finish using the battle API and every camera pose is finite', async t=>{
+  const {pilot:computer,director}=await import('../src/director.js')
+  const {PerspectiveCamera}=await import('three')
+  const camera=new PerspectiveCamera(62,16/9,.08,370)
+  const film=director(),b=await encounter(t,1001)
+  for(let i=0;i<90*60&&!b.result;i++){
+    computer(b,dt)
+    film(camera,b,0)
+    assert.ok(camera.position.toArray().every(Number.isFinite))
+    assert.ok(camera.quaternion.toArray().every(Number.isFinite))
+  }
+  assert.equal(b.result,'victory')
+})

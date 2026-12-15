@@ -15,7 +15,7 @@ export function makeWorld(scene,loading) {
     map.colorSpace=T.SRGBColorSpace
     return map
   }
-  scene.fog=new T.FogExp2(0xb57c58,.0118)
+  scene.fog=new T.FogExp2(0xb57c58,.0124)
   const skyMap=texture('skies')
   skyMap.repeat.y=1.48
   skyMap.offset.y=-.39
@@ -139,7 +139,7 @@ export function makeWorld(scene,loading) {
 
   const beacon=new T.Group();scene.add(beacon)
   beacon.position.copy(beaconPos)
-  const blue=new T.MeshBasicMaterial({color:0x62edff,transparent:true,opacity:.78,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide})
+  const blue=new T.MeshBasicMaterial({color:0x35dfff,toneMapped:false,transparent:true,opacity:.8,blending:T.NormalBlending,depthWrite:false,side:T.DoubleSide})
   const mast=new T.Mesh(new T.CylinderGeometry(.06,.18,38,10),blue)
   mast.position.y=19;beacon.add(mast)
   const perimeter=new T.CylinderGeometry(10,10,.54,160,1,true)
@@ -152,7 +152,7 @@ export function makeWorld(scene,loading) {
     sun.target.position.set(Math.round(p.x/2)*2,0,Math.round(p.z/2)*2-8)
     sun.position.copy(sun.target.position).add(new V(-42,46,-43))
     beacon.visible=game.stage===1
-    blue.opacity=.47+.25*sin(game.t*4)
+    blue.opacity=.68+.16*sin(game.t*4)
     sparks.position.set((game.t*.9)%12-6,sin(game.t*.52)*2,0)
     legions(game.t,dt);citadel(game.t,dt);fire(game.t,dt)
   }

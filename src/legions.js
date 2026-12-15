@@ -72,23 +72,37 @@ function infantry({paint, trim, shell}) {
   box(BLACK, 0,.02,0, .53,.27,.39)
   box(shell, 0,.43,.08, .49,.68,.38, {taper:1.39,dz:.16})
   box(trim, 0,.61,.315, .56,.25,.16, {pitch:.25})
-  box(IRON, 0,.86,.23, .38,.38,.37, {taper:.88})
+  box(IRON, 0,.86,.23, .38,.38,.37, {taper:.88,bevel:.083})
+  box(BLACK,0,.9,.401,.367,.117,.058,{bevel:.026})
+  box(trim,0,.819,.44,.092,.147,.04,{taper:.6})
+  box(trim,0,1.048,.23,.081,.143,.419,{taper:.74})
+  box(trim,0,.56,.399,.104,.175,.055,{taper:1.54})
+  box(BLACK,0,.13,.28,.6,.091,.097)
+  box(trim,0,.13,.34,.133,.108,.048,{roll:PI*.25})
+  box(0x7b1822,0,-.106,.243,.222,.442,.06,{pitch:-.16,taper:1.26})
   box(LIGHT, 0,.9,.42, .32,.069,.046)
   box(paint, 0,1.04,.225, .4,.133,.41, {taper:.83,bevel:.085})
   box(IRON, 0,.52,-.241, .56,.681,.31, {pitch:.19})
   box(LIGHT, 0,.641,-.401, .32,.064,.048)
   for (const s of SIDES) {
+    box(trim,s*.395,.53,.15,.4,.063,.516,{roll:-s*.25,bevel:.092})
+    box(trim,s*.41,.667,.15,.065,.28,.513,{roll:-s*.25})
+    box(BLACK,s*.20,.616,-.457,.172,.36,.128,{bevel:.035})
+    body.hub(trim,s*.2,.682,-.535,.05,.096,'z')
+    body.hub(LIGHT,s*.2,.682,-.567,.03,.059,'z')
     box(shell, s*.39,.426,.21, .246,.42,.31, {dz:-.15})
     box(paint, s*.395,.635,.145, .37,.312,.497, {roll:-s*.25,taper:.83,bevel:.086})
     box(GREY, s*.225,.54,-.337,.122,.511,.25,{pitch:.19,taper:1.2})
     box(GREY, s*.32,.36,.477, .22,.22,.575, {pitch:-.29,yaw:s === 1 ? -.79 : .1})
   }
+  box(trim,-.305,.537,1.165,.243,.261,.053)
   box(BLACK,-.305,.531,.776,.216,.241,.99)
   box(shell,-.305,.57,.76,.233,.233,.494)
   box(LIGHT,-.305,.542,1.28,.126,.105,.027)
   thigh.box(IRON,0,-.252,0,.253,.538,.289,{taper:1.12})
   shin.box(shell,0,-.193,0,.264,.493,.31,{taper:1.14})
   shin.box(paint,0,-.058,.153,.241,.202,.133,{taper:1.23,pitch:.2})
+  shin.box(trim,0,-.182,.171,.24,.037,.044)
   shin.box(BLACK,0,-.425,.065,.265,.176,.431)
   return [body.finish(), thigh.finish(), shin.finish()]
 }
@@ -265,6 +279,15 @@ export function createLegions(scene, ground) {
     scene.add(mesh)
     return mesh
   }
+  const contact = batch('Ground contact',new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.ShaderMaterial({
+    transparent:true, depthWrite:false,
+    vertexShader:'varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}',
+    fragmentShader:'varying vec2 vUv; void main(){float d=length(vUv-.5);gl_FragColor=vec4(.035,.02,.015,.54*(1.-smoothstep(.06,.50,d)));}'
+  }),300)
+  function shade(x,y,z,r){
+    billboard.makeScale(r,1,r*.92).setPosition(x,y+.085,z)
+    contact.setMatrixAt(contact.count++,billboard)
+  }
   const glow = batch('Running lights',new T.PlaneGeometry(),flares(),256)
   const streak = batch('Pulse trails',new T.OctahedronGeometry(.5),new T.MeshBasicMaterial({
     transparent:true, blending:T.AdditiveBlending, depthWrite:false, fog:false, toneMapped:false
@@ -305,8 +328,8 @@ export function createLegions(scene, ground) {
   }
   const teams = [false,true].map(enemy => {
     const style = enemy
-      ? {paint:0xa62722,trim:0xcc5635,shell:0x3c3d43,enemy}
-      : {paint:0xca782e,trim:0xe4dabe,shell:0x495762,enemy}
+      ? {paint:0x891020,trim:0xc39858,shell:0x37323b,enemy}
+      : {paint:0x203768,trim:0xe3b865,shell:0x343d50,enemy}
     const material = new T.MeshPhongMaterial({
       vertexColors:true, specular:0x373332, shininess:15, emissiveMap:mask,
       emissive:enemy?0xff420f:0x2bbaff, emissiveIntensity:3.7
@@ -359,6 +382,7 @@ export function createLegions(scene, ground) {
         const size = scale*(.08+.92*smooth(age*1.38))
         const hipHeight = .924+.034*drive*cos(stride*2)
         loc.set(xx,ground(xx,zz)+size*(hipHeight-.72*drop-1.03*smooth((.73-left)*1.65)),zz)
+        shade(xx,ground(xx,zz),zz,size*2.22)
         soldier.progress=age/period
         frame.position.copy(loc)
         frame.rotation.set(-1.58*drop, (sign===1?0:PI)+.136*sin(t+phase),.037*sin(stride),'YXZ')
@@ -424,6 +448,7 @@ export function createLegions(scene, ground) {
         const lateral=foot.side*3.56
         const fx=x+scale*(lateral*c+forward*s), fz=z+scale*(forward*c-lateral*s)
         foot.y=ground(fx,fz)+scale*(1.42+1.31*lift)
+        shade(fx,ground(fx,fz),fz,10*scale)
         foot.z=forward-path
         foot.x=lateral-sway
         foot.angle=lift*.19*Math.sign(next-prior)

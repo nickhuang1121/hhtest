@@ -167,3 +167,17 @@ h1{gap:0;width:max-content;filter:drop-shadow(0 5px 8px #020508b5)}
 .art{background-position:54% 35%}
 @media(max-aspect-ratio: 5/4){.wordmark{font-size:9.58vw}.subtit{font-size:2.6vw}.art{background-position:60% center}}
 @media(max-aspect-ratio: 3/4){.wordmark{font-size:14.8vw}.subtit{font-size:4.2vw}.art{background-position:70% center}.intro nav{margin-top:5vh}}
+#observe{position:absolute;bottom:4%;right:4.5%;gap:.72em;letter-spacing:.15em;font-size:14px;text-shadow:0 2px 5px #000}
+#observe svg{color:#f2bd75}
+#observe:hover{color:#eac590}
+#film{display:flex;justify-content:space-between;align-items:flex-end;border-block:clamp(52px,9vh,125px) solid #040405;padding:0 4vw;overflow:visible;pointer-events:none}
+#film button,#caption{margin-bottom:calc(clamp(52px,9vh,125px) * -.5);transform:translateY(50%);font-size:14px;letter-spacing:.18em;font-weight:600}
+#caption{color:#efc58c}
+#film button{pointer-events:auto;gap:8px}
+#film button:hover{color:var(--fire)}
+@media(max-width:650px),(max-height:500px){
+  #observe,#caption,#film button{font-size:11px}
+  #record{display:none}
+}
+#view{background:#0a0e10}
+#film:before,#game:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 46%,rgba(12,7,4,.38));pointer-events:none}
