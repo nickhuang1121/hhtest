@@ -1,6 +1,7 @@
 // Offline ambient accessibility in bind space. Trace the nearest triangle,
 // including hidden contacts that a single depth layer cannot represent.
 import {writeFileSync} from 'node:fs'
+import {Worker,isMainThread,parentPort,workerData} from 'node:worker_threads'
 import {makeMech, suits} from '../src/mechs.js'
 
 const radius = .55, bias = .003
@@ -104,10 +105,28 @@ function bake(geometry) {
   return out
 }
 
-const packed = suits.map(kind => {
+if(!isMainThread){
+  const kind=workerData
   console.time(kind)
-  const bytes = bake(makeMech(kind).mesh.geometry)
+  const bytes=bake(makeMech(kind).mesh.geometry)
   console.timeEnd(kind)
-  return bytes
-})
-writeFileSync(new URL('../public/occlusion.bin',import.meta.url),Buffer.concat(packed))
+  parentPort.postMessage(bytes)
+}else{
+  const packed=[]
+  // The order of entries is also the on-disk format, independent of which
+  // worker finishes first. Limit concurrent BVHs on smaller machines.
+  let next=0
+  async function worker(){
+    while(next<suits.length){
+      const index=next++
+      packed[index]=await new Promise((resolve,reject)=>{
+        const child=new Worker(new URL(import.meta.url),{workerData:suits[index]})
+        child.once('message',resolve)
+        child.once('error',reject)
+        child.once('exit',code=>{if(code!==0)reject(new Error(suits[index]+' worker stopped'))})
+      })
+    }
+  }
+  await Promise.all(Array.from({length:3},worker))
+  writeFileSync(new URL('../public/armour.bin',import.meta.url),Buffer.concat(packed))
+}

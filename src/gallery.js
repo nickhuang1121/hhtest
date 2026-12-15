@@ -1,12 +1,15 @@
 import * as T from 'three'
 import {makeMech,suits} from './mechs.js'
+import {isTitan,titanScale} from './titans.js'
 
 const profiles=[
   ['黃甲百夫長','先鋒','05',.18],
   ['黃甲軍團兵','友軍','04',.49],
   ['青綠突擊兵','敵軍','01',.265],
   ['黑金禁衛','敵軍','03',.04],
-  ['焚星巨像','敵方統領','02',.21]
+  ['深綠重甲衛士','敵軍','02',.21],
+  ['焚星巨像','敵軍巨像','01',.425],
+  ['曙光巨像','友軍巨像','05',-.325]
 ]
 const pick=id=>document.getElementById(id)
 const clamp=T.MathUtils.clamp
@@ -83,7 +86,7 @@ export function makeGallery(renderer,env){
   const base=stage(scene)
   let i=0,model,yaw,tilt,zoom,spin=false,drag=null,focus
   function reset(){
-    yaw=profiles[i][3];tilt=.083;zoom=1;focus=0
+    yaw=profiles[i][3];tilt=isTitan(suits[i])?.145:.083;zoom=1;focus=0
     spin=false;pick('rotateModel').setAttribute('aria-pressed','false')
   }
   function select(n){
@@ -91,7 +94,7 @@ export function makeGallery(renderer,env){
     if(model)model.root.visible=false
     if(!models[i]){
       const m=makeMech(suits[i])
-      if(suits[i]==='boss')m.root.scale.setScalar(1/3.16)
+      if(isTitan(suits[i]))m.root.scale.setScalar(1/titanScale)
       scene.add(m.root);models[i]=m
     }
     model=models[i];model.root.visible=true
@@ -101,6 +104,8 @@ export function makeGallery(renderer,env){
     pick('suitNo').textContent=num
     for(const [j,el] of [...pick('suitList').children].entries())el.setAttribute('aria-current',String(i===j))
     reset()
+    const hash=suits[i]==='boss'?'#titan':suits[i]==='auric'?'#auric':'#gallery'
+    if(location.hash!==hash)history.replaceState(null,'',hash)
   }
   const next=d=>select(i+d)
   function scale(d){zoom=clamp(zoom*Math.exp(d),.83,3.2)}
@@ -132,9 +137,10 @@ export function makeGallery(renderer,env){
     model.animate(time)
     base.rotation.y=model.root.rotation.y=yaw
     cam.aspect=innerWidth/innerHeight
-    const h=i===0?3.1:i===4?2.98:2.786
+    const giant=isTitan(suits[i])
+    const h=giant?3.13:i===0?3.1:i===4?2.98:2.786
     const portrait=cam.aspect<=.80
-    const distance=Math.max((h+.22)/(portrait?.53:.682),2.98/cam.aspect)/(2*Math.tan(cam.fov*Math.PI/360))/zoom
+    const distance=Math.max((h+.22)/(portrait?.53:.682),(giant?3.36:2.98)/cam.aspect)/(2*Math.tan(cam.fov*Math.PI/360))/zoom
     const target=h*.5-(portrait?.13:.322)+.63*(zoom-1)/zoom+focus
     cam.position.set(0,target+distance*Math.sin(tilt),-distance*Math.cos(tilt))
     cam.lookAt(0,target,0)

@@ -442,7 +442,7 @@ export function createCitadel(scene,ground) {
   for(const s of SIDES) {
     standard(s*15.63,27.81,-66.92,5.23,21.54,0,false)
     standard(s*31.78,18.49,-71.82,3.99,13.17,0,false)
-    for(const [u,z,height,w] of [[10,6,10.87,2.38],[16,-29,12.13,2.77],[18,30,10.01,2.22]]) {
+    for(const [u,z,height,w] of [[8.5,6,7.4,1.94],[16,-29,12.13,2.77],[18,30,10.01,2.22]]) {
       standard(s*u,ground(s*u,z)+height,z,w,height*.561,-s*.207,true)
     }
   }

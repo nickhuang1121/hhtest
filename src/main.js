@@ -123,9 +123,10 @@ document.addEventListener('pointerlockchange',()=>{
     hadLock=false;pause()
   }
 })
+function galleryIndex(){return ({'#gallery':0,'#titan':5,'#auric':6})[location.hash]}
 function home(){
   show('#gallery',false)
-  if(location.hash==='#gallery')history.replaceState(null,'',location.pathname+location.search)
+  if(galleryIndex()!==undefined)history.replaceState(null,'',location.pathname+location.search)
   mode='home';movie=null;show('#film',false);release();modal(null);sound.setPaused(true)
   show('#home');show('#game',false);show('#loading',false)
   status()
@@ -149,16 +150,18 @@ async function gallery(){
   try{
     await loadView()
     view.resize()
-    view.gallery.select(0)
+    view.gallery.select(galleryIndex()??0)
     view.displayModel(0,0)
     show('#home',false);show('#loading',false);show('#gallery')
     mode='gallery'
-    if(location.hash!=='#gallery')history.replaceState(null,'','#gallery')
   }catch(e){error(e)}
 }
 on('#catalog',gallery)
 window.addEventListener('hashchange',()=>{
-  if(location.hash==='#gallery')gallery()
+  if(galleryIndex()!==undefined){
+    if(mode==='gallery')view.gallery.select(galleryIndex())
+    else gallery()
+  }
   else if(mode==='gallery')home()
 })
 async function start(spectate=false){
@@ -316,4 +319,4 @@ function frame(time){
 }
 requestAnimationFrame(frame)
 
-if(location.hash==='#gallery')gallery()
+if(galleryIndex()!==undefined)gallery()

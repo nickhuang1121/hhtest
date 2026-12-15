@@ -11,7 +11,7 @@ const brown=0x553622, leather=0x321e16
 export function legs(style) {
   const {kind,armor,metal,dark}=style
   const lead=kind==='hero', gold=lead||kind==='ally', green=kind==='foe'
-  const black=kind==='elite', heavy=kind==='boss', classic=heavy||black
+  const black=kind==='elite', heavy=kind==='guard', classic=heavy||black
   const fine=lead||heavy
   const N=fine?28:20
   const parts={}, inks=new Map()

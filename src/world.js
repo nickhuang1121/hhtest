@@ -84,7 +84,7 @@ export function makeWorld(scene,loading) {
       const a=6.28*rnd(),d=r*(.7+rnd()*.65),s=r*(.07+rnd()*.25)
       add(rocks,pick(rockColors),x+sin(a)*d,y-.05,z+cos(a)*d,s,s*1.27,s*.83,rnd(),rnd(),rnd())
     }
-    if(lit)fires.push([x+cos(angle)*.85*r,y,z-sin(angle)*.85*r,r*.94])
+    if(lit)fires.push([x+cos(angle)*.85*r,y,z-sin(angle)*.85*r,r*(z>10?.69:.94)])
   }
   for(const [x,z,r] of obstacles)wall(x,z,r,r*(1+rnd()*.43),rnd()*PI,true)
   for(const s of [-1,1]){
@@ -100,7 +100,7 @@ export function makeWorld(scene,loading) {
       if(i%3!==1)wall(x,z,4,2+rnd()*6,1+rnd(),i%2===0)
     }
   }
-  for(const [x,z] of [[-7,28],[9,18],[-19,11],[24,-22],[-16,-26],[-4,-32]]){
+  for(const [x,z] of [[-10.7,28],[12.3,18],[-19,11],[24,-22],[-16,-26],[-4,-32]]){
     const y=ground(x,z)
     for(let i=0;i<13;i++)add(steel,0x251d19,x+rnd()*2-1,y,z+rnd()*2-1,.4,.3,rnd()*1.4,rnd(),rnd()*6,rnd())
     fires.push([x,y,z,1.2+rnd()])

@@ -6,7 +6,7 @@ const {clamp,damp} = MathUtils
 const distance = (a,b)=>hypot(a.x-b.x,a.z-b.z)
 export const RELOAD = {boost:2.6, wave:7, orbital:100}
 export const HOLD = 24, RADIUS = 10, FIRST_WAVE=12
-const eye = u=>u.p.clone().add(new V(0,u.kind==='boss'?5.4:1.7,0))
+export const eye = u=>u.p.clone().add(new V(0,u.kind==='boss'?9.45:1.7,0))
 const dir = yaw=>new V(sin(yaw),0,-cos(yaw))
 const unit = (kind,x,z,hp)=>({
   kind,p:new V(x,ground(x,z),z),hp,max:hp,cd:1+random()*2.8,
@@ -69,10 +69,11 @@ export class Battle {
     this.spawned=this.foes.length
   }
   enemy(x,z,boss=false) {
-    const e=unit(boss?'boss':this.enlisted++%3===1?'elite':'foe',x,z,(boss?2050:80)*[.8,1,1.22][this.level])
+    const ranks=['foe','elite','foe','guard','foe','elite']
+    const e=unit(boss?'boss':ranks[this.enlisted++%ranks.length],x,z,(boss?2050:80)*[.8,1,1.22][this.level])
     e.yaw=Math.PI
     e.volley=4
-    move(e,new V(),boss?3:.8)
+    move(e,new V(),boss?5.6:.8)
     this.foes.push(e)
     return e
   }
@@ -99,7 +100,7 @@ export class Battle {
       const p=eye(e), d=p.clone().sub(ray.origin), depth=d.dot(ray.direction)
       if(depth<.1)continue
       const deviation=Math.sqrt(max(0,d.lengthSq()-depth*depth))
-      const radius=(e.kind==='boss'?3.7:1.22)+depth*(focused?.034:.065)
+      const radius=(e.kind==='boss'?6.67:1.22)+depth*(focused?.034:.065)
       const cost=deviation/radius+.0009*depth
       if(cost<1 && cost<best && !blocked(eye(this.hero),p)){best=cost;result=e}
     }
@@ -210,7 +211,7 @@ export class Battle {
       const sight=!blocked(eye(e),eye(h))
       e.yaw=atan2(d.x,-d.z)
       e.pitch=atan2(d.y,dist)
-      const gap=boss?19:10+e.drift*1.7
+      const gap=boss?24:10+e.drift*1.7
       const delta=dir(e.yaw).multiplyScalar(clamp((dist-gap)*.28,-.75,1))
       const side=sight?sin(this.t*.85+e.drift)*(boss?.22:.51):1.5
       delta.addScaledVector(dir(e.yaw+Math.PI/2),side)
@@ -221,13 +222,13 @@ export class Battle {
         if(dd<r && dd>.01) {delta.x+=dx/dd*(r-dd);delta.z+=dz/dd*(r-dd)}
       }
       e.speed=min(1,delta.length())
-      move(e,delta.clampLength(0,1).multiplyScalar(dt*(boss?2.25:3.55)),boss?3:.8)
+      move(e,delta.clampLength(0,1).multiplyScalar(dt*(boss?2.25:3.55)),boss?5.6:.8)
       if((e.cd-=dt)<=0 && dist<48 && sight) {
         const target=(!boss && random()<.35 && this.allies.find(a=>a.hp>0 && distance(e.p,a.p)<dist))||h
         e.cd=boss?(e.hp<e.max*.5?.7:1.1):1.85+random()*1.8
         e.recoil=1;e.linger=.61
         for(let i=boss?-1:0;i<=(boss?1:0);i++) {
-          const start=eye(e).addScaledVector(dir(e.yaw),boss?3.8:1.4).addScaledVector(dir(e.yaw+Math.PI/2),boss?-2.65:e.kind==='elite'?-.73:-.1)
+          const start=eye(e).addScaledVector(dir(e.yaw),boss?5.9:1.4).addScaledVector(dir(e.yaw+Math.PI/2),boss?-5.64:e.kind==='elite'?-.73:-.1)
           const v=eye(target).sub(start)
           v.x+=(random()-.5)*1.35
           v.z+=(random()-.5)*1.35

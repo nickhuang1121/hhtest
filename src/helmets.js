@@ -10,7 +10,7 @@ const cache=new Map()
 
 function build(style){
   const {kind,armor}=style
-  const hero=kind==='hero', elite=kind==='elite', boss=kind==='boss', ally=kind==='ally'
+  const hero=kind==='hero', elite=kind==='elite', boss=kind==='guard', ally=kind==='ally'
   const shell=elite?0xc39038:armor
   const h=new T.Group(), mats=new Map()
   h.name='Helm'

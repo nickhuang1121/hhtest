@@ -1,8 +1,10 @@
 // Scenery beyond the playable field. One instance batch per moving joint and
 // livery. No physics bodies, lights or shadow passes are needed for these ranks.
 import * as T from 'three'
+import {makeMech} from './mechs.js'
+import {titanScale} from './titans.js'
 
-const { sin, cos, PI, min, max, sqrt } = Math
+const { sin, cos, PI, min, max } = Math
 const V = T.Vector3, TAU = PI * 2
 const BLACK = 0x14181d, IRON = 0x30343b, GREY = 0x58626a, EDGE = 0x8a9195
 const LIGHT = -1, SIDES = [-1, 1]
@@ -219,109 +221,6 @@ function infantry({enemy}){
   return [body.finish(),thigh.finish(),shin.finish()]
 }
 
-function colossus({paint, trim, shell, enemy}) {
-  const body = foundry(), thigh = foundry(), shin = foundry(), boot = foundry()
-  const {box, hub} = body
-  hub(BLACK,0,.12,0,7.83,1.52)
-  box(IRON,0,.69,0,6.5,2.75,4.8,{bevel:.8,taper:1.13})
-  for (let j=0; j<3; j++) hub(j===1 ? GREY : BLACK, 0,1.99+.64*j,-.15, .59,2.77+.185*j,'y')
-  // Bridge, forward observation blister and segmented brow.
-  box(IRON,0,5.78,0,9.47,5.44,7.72,{bevel:1.5,taper:1.26,dz:.74})
-  box(shell,0,8.36,-.38,12.04,2.71,8.33,{bevel:1.8,taper:.81})
-  box(GREY,0,6.75,3.82,5.49,4.23,3.52,{bevel:.92,taper:1.11,dz:1.02})
-  box(BLACK,0,6.23,5.47,4.39,2.79,2.62,{bevel:.65,taper:1.21,dz:.74})
-  box(paint,0,5.33,5.33,3.49,1.54,3.31,{bevel:.57,taper:1.21,dz:.7})
-  box(LIGHT,0,6.56,6.91,3.16,.48,.25)
-  box(shell,0,7.81,5.29,5.95,1.65,4.91,{bevel:1.26,taper:.69,dz:-.82})
-  box(trim,0,7.87,5.42,.54,1.68,4.81,{taper:.79,dz:-.82})
-  for (let i=-2; i<=2; i++) box(BLACK,i*.503,5.28,7.1,.255,.84,.17,{pitch:.57})
-  box(IRON,0,9.69,-1,5.65,1.3,5.37,{bevel:.86,taper:.78})
-  hub(BLACK,0,10.41,-1,.62,1.91,'y')
-  box(paint,0,11,-1,3.84,.92,2.87,{bevel:.48,taper:.81})
-  // Aerials and the starboard signal mast break up the skyline.
-  for (let i=0; i<3; i++) {
-    const h = [4.4, 2.7, 1.77][i]
-    box(IRON,1.7-.55*i,11.19+h/2,-1,.15,h,.15,{taper:.48})
-  }
-  box(LIGHT,1.7,15.57,-1,.18,.27,.18)
-  for (const s of SIDES) {
-    box(shell,3.11*s,.25,.32,2.41,3.34,4.33,{taper:.84,bevel:.56,roll:s*.25})
-    box(trim,2.61*s,.48,2.61,.49,2.59,.16,{roll:s*.25})
-    box(GREY,s*3.2,2.76,1.4,.66,3.08,.66,{roll:s*-.33})
-    box(shell,3.74*s,5.65,3.2,3.23,4.06,2.01,{bevel:.63,taper:1.19,roll:-s*.27})
-    for (let j=0; j<3; j++) box(j===0 ? LIGHT : BLACK,s*(3.28+.12*j),4.79+.44*j,4.3,1.56,.188,.16,{roll:-s*.16})
-    // Huge split shoulder shells, vent gills, service decks and catwalk rails.
-    hub(BLACK,6.6*s,6.85,0,5.95,2.59)
-    box(IRON,7.39*s,7.57,0,6.13,4.93,7.11,{bevel:1.07,roll:-s*.12})
-    box(paint,7.63*s,8.68,0,6.93,4.05,8.73,{bevel:1.41,taper:.78,roll:-s*.12})
-    box(trim,8.41*s,8.53,.091,.79,4.14,8.85,{taper:.78,roll:-s*.12})
-    box(BLACK,7.82*s,7.81,4.2,2.16,1.37,.34,{roll:-s*.13})
-    for(let j=0;j<3;j++) box(j===0 ? LIGHT : GREY,7.82*s,7.42+j*.38,4.39,1.58,.16,.18,{roll:-s*.13})
-    for(let j=0;j<5;j++) box(GREY,s*10.63,8.29,-2.09+j*.91,.31,2.18,.33,{roll:s*.17,pitch:-.2})
-    box(IRON,s*6.71,10.88,-.54,3.75,.41,4.48)
-    for(let j=0;j<5;j++) box(BLACK,s*6.71,11.09,-2+j*.75,3.06,.24,.33,{pitch:.26})
-    if (enemy) {
-      box(shell,s*9.18,11.44,-1.02,1.19,4.96,4.66,{taper:.36,dz:-1.77,roll:-s*.22,bevel:.35})
-      box(trim,s*9.24,11.54,.69,.39,4.82,.22,{taper:.54,dz:-3.24,roll:-s*.22})
-    } else {
-      box(trim,s*8.33,11.19,-1.13,1.52,1.22,4.92,{taper:.74,bevel:.4})
-      box(IRON,s*8.33,11.29,1.25,.86,.49,.26)
-    }
-    box(GREY,s*5.39,11.87,1.17,4.53,.12,.12)
-    for(let j=0;j<4;j++) box(GREY,s*(3.21+j*1.45),11.11,1.17,.097,1.57,.097)
-    // Paired shielded drive banks with tall offset exhaust cowls.
-    const height = enemy ? 6.26 : 3.84
-    box(IRON,s*4.33,8.8,-4.51,4.32,6.44,4.37,{bevel:.51})
-    for(let j=0; j<2; j++) {
-      const x=s*(3.54+j*1.78), h=height-j*1.03
-      hub(BLACK,x,11+h/2,-4.73,h,.86,'y')
-      hub(shell,x,10.6+h/2,-4.73,h*.67,1.02,'y')
-      hub(GREY,x,10.73+h,-4.73,.66,.991,'y')
-      hub(LIGHT,x,11.12+h,-4.73,.16,.716,'y')
-    }
-    // The lower articulated pods hang below the main deck.
-    box(BLACK,s*8.34,3.72,-.16,2.66,4.19,3.42,{pitch:.15})
-    hub(GREY,s*8.4,2.77,-.35,4.19,1.74)
-    hub(BLACK,s*10.46,2.77,-.35,.53,1.19)
-    box(shell,s*8.74,1.87,2.17,3.73,3.7,8.17,{bevel:.54,taper:1.12,pitch:.13})
-    box(paint,s*8.74,1.74,3.32,3.91,3.9,1.62,{pitch:.13})
-    box(IRON,s*8.74,1.46,6.25,3.52,3.72,1.43,{bevel:.47,pitch:.13})
-    hub(BLACK,s*8.74,1.46,6.98,.48,1.34,'z')
-    hub(LIGHT,s*8.74,1.46,7.26,.24,.84,'z')
-    hub(GREY,s*8.74,1.46,7.42,.14,.49,'z')
-    for(let j=0;j<8;j++) {
-      const angle=j*PI/4
-      box(j%2?GREY:shell,s*8.74+1.34*cos(angle),1.46+1.34*sin(angle),7.19,.49,.73,.52,{roll:angle})
-    }
-    for(let j=0;j<4;j++) box(GREY,s*10.72,2.03,-.98+j*.78,.21,2.62,.39,{pitch:.24})
-  }
-  thigh.hub(BLACK,0,0,0,4.66,1.71)
-  thigh.box(IRON,0,-3.12,0,2.76,6.42,3.41,{bevel:.67,taper:1.35})
-  thigh.box(shell,0,-2.75,1.31,3.91,3.91,2.07,{bevel:.61,taper:1.13})
-  thigh.box(trim,0,-2.75,2.43,.71,3.88,.23,{pitch:.06})
-  shin.hub(BLACK,0,0,0,4.93,1.92)
-  shin.box(IRON,0,-3.24,0,3.21,6.61,3.22,{bevel:.52})
-  shin.box(shell,0,-3.19,1.04,4.34,5.95,3.41,{bevel:.77,taper:.74})
-  shin.box(paint,0,-.29,1.8,3.84,2.93,2.13,{bevel:.57,taper:1.11,pitch:.11})
-  shin.box(BLACK,0,-.31,2.97,2.58,.85,.24)
-  shin.box(LIGHT,0,-.31,3.07,1.95,.33,.23)
-  shin.box(GREY,0,-4.33,2.74,1.74,2.97,.25,{taper:.63,pitch:-.076})
-  for(let j=0;j<3;j++) shin.box(IRON,0,-4.76+.43*j,2.93,.84,.18,.27,{pitch:.31})
-  for(const s of SIDES) {
-    thigh.box(EDGE,1.54*s,-3.51,-1.1,.42,5.48,.42)
-    thigh.box(BLACK,1.54*s,-2.66,-1.1,.64,3.76,.64)
-    shin.hub(EDGE,2.39*s,0,0,.26,1.19)
-    shin.hub(IRON,2.56*s,0,0,.21,.71)
-    shin.box(GREY,1.28*s,-3.98,-1.88,.48,5.25,.48,{pitch:-.094})
-    boot.box(IRON,1.39*s,-.87,1.86,2.33,1.36,4.37,{bevel:.44,taper:.77,dz:-.62})
-    boot.box(GREY,1.39*s,-1.2,3.5,1.46,.74,1.11,{pitch:-.42})
-  }
-  boot.hub(BLACK,0,0,0,4.49,1.48)
-  boot.box(BLACK,0,-1,-.53,5.59,1.33,6.22,{bevel:.95})
-  boot.box(shell,0,-.18,.15,5.39,1.62,5.41,{bevel:.87,taper:.71})
-  return [body.finish(),thigh.finish(),shin.finish(),boot.finish()]
-}
-
 function transport({paint, trim, shell}) {
   const a = foundry(), {box, hub} = a
   box(IRON,0,-.23,0,3.86,10.75,3.22,{pitch:PI/2,bevel:.66,taper:.83})
@@ -448,9 +347,8 @@ export function createLegions(scene, ground) {
     })
     const color = new T.Color(enemy ? 0xff6128 : 0x50dfff)
     const troops = infantry(style).map((g,i)=>batch('Infantry '+i,g,material,i?288:144))
-    const walkers = colossus(style).map((g,i)=>batch('Colossus '+i,g,material,i?6:3))
     const ships = batch('Transports',transport(style),material,3)
-    return {troops,walkers,ships,color,sign:enemy?1:-1}
+    return {troops,ships,color,model:enemy?'boss':'auric',sign:enemy?1:-1}
   })
   // Each file moves independently. A brief halt near the front and a staggered
   // fall at the end of a run keep the line of contact from sliding en masse.
@@ -535,10 +433,10 @@ export function createLegions(scene, ground) {
   // Planted foot positions are sampled from the walker path at the middle
   // of each support interval; only the unloaded foot interpolates forward.
   const giants = [
-    [1,-39,-55,1.22,.59,3.1,1.13],
-    [0, 41,-58,1.02,-.93,2.78,4.1],
+    [1,-33,-57,1.13,.45,3.1,1.13],
+    [0, 34,-56,1.04,-.46,2.78,4.1],
     [1, 62,-65,.87,-.51,2.66,2.8],
-    [0,-63,-76,.77,.79,2.74,7.4],
+    [0,-65,-63,.77,.79,2.74,7.4],
     [0, 84, 16,.97,-2.79,2.83,.1],
     [1,-85, -8,.89,.85,2.63,5.5]
   ].map(([team,x,z,scale,yaw,period,offset])=>({
@@ -547,44 +445,43 @@ export function createLegions(scene, ground) {
   }))
   function advance(t) {
     for(const giant of giants) {
-      const {x,z,scale,yaw,period,offset,feet,color,walkers:[body,thigh,shin,boot]} = giant
-      const p = t/period + offset, path = 5.7*sin(p*.73)
-      const c = cos(yaw), s = sin(yaw), sway = -.43*sin(p*PI)
-      const xx = x+scale*(path*s+sway*c), zz = z+scale*(path*c-sway*s)
-      let yy = ground(xx,zz)+scale*(12.66+.24*cos(TAU*p))
-      for (const foot of feet) {
-        const u=p+(foot.side>0?1:0), phase=u%2
+      const {x,z,scale,yaw,period,offset,feet,color,model}=giant
+      const size=scale*9.8
+      if(!giant.rig){
+        const rig=giant.rig=makeMech(model)
+        rig.root.scale.setScalar(size/titanScale)
+        rig.mesh.castShadow=rig.mesh.receiveShadow=false
+        rig.root.name='Flank titan '+model
+        scene.add(rig.root)
+      }
+      const {root,animate}=giant.rig
+      const p=t/period+offset,path=5.7*sin(p*.73)
+      const c=cos(yaw),s=sin(yaw)
+      const xx=x+scale*path*s,zz=z+scale*path*c
+      const yy=ground(xx,zz)
+      root.position.set(xx,yy,zz)
+      root.rotation.y=PI+yaw
+      for(const foot of feet){
+        const u=p+(foot.side>0?1:0),phase=u%2
         const last=p-phase+.5, lift=phase<1?0:sin(PI*(phase-1))**2
-        const prior=5.7*sin(last*.73), next=5.7*sin((last+2)*.73)
+        const prior=5.7*sin(last*.73),next=5.7*sin((last+2)*.73)
         const forward=prior+(next-prior)*smooth(phase-1)
-        const lateral=foot.side*3.56
-        const fx=x+scale*(lateral*c+forward*s), fz=z+scale*(forward*c-lateral*s)
-        foot.y=ground(fx,fz)+scale*(1.42+1.31*lift)
-        shade(fx,ground(fx,fz),fz,10*scale)
-        foot.z=forward-path
-        foot.x=lateral-sway
-        foot.angle=lift*.19*Math.sign(next-prior)
-        yy=min(yy,foot.y+scale*sqrt(12.79**2-foot.z**2))
+        const lateral=-foot.side*4.78
+        const fx=x+scale*(lateral*c+forward*s),fz=z+scale*(forward*c-lateral*s)
+        const terrain=ground(fx,fz)
+        shade(fx,terrain,fz,11*scale)
+        foot.x=-lateral/9.8
+        foot.z=(path-forward)/9.8
+        foot.y=(terrain-yy)/size+.147*lift
+        foot.lift=lift
       }
-      frame.position.set(xx,yy,zz)
-      frame.scale.setScalar(scale)
-      frame.rotation.set(0,yaw,0)
-      frame.updateMatrix()
-      for(const foot of feet) {
-        const h=(yy-foot.y)/scale
-        const knee=Math.acos(clamp((h*h+foot.z**2-6.3**2-6.68**2)/(2*6.3*6.68)))
-        const swing=-Math.atan2(foot.z,h)-Math.atan2(6.68*sin(knee),6.3+6.68*cos(knee))
-        place(thigh,foot.x,0,0,swing)
-        place(shin,foot.x,-6.3*cos(swing),-6.3*sin(swing),swing+knee)
-        place(boot,foot.x,-h,foot.z,foot.angle)
-      }
-      place(body,0,0,0,.024*sin(p*PI),.15*sin(p*.98),.024*sin(p*PI))
-      flare(point.set(0,6.55,7.24).applyMatrix4(matrix),7.5*scale,color,.7)
-      if (sin(t*4.37+offset)>.4) flare(point.set(1.7,15.58,-1).applyMatrix4(matrix),2.3*scale,color)
       const time=(t+offset*3)/(3.8+scale), cycle=Math.floor(time)
+      animate(t,.82,max(0,1-(time-cycle)*31),-.19,.45,{phase:PI*p,sweep:.174*sin(p*.98),feet})
+      root.updateMatrixWorld()
       if (cycle!==giant.cycle) {
         giant.cycle=cycle
-        giant.start.set(cycle%2?8.74:-8.74,1.46,7.65).applyMatrix4(matrix)
+        const socket=giant.rig.mesh.skeleton.getBoneByName(cycle%2?'crownL':'crownR')
+        giant.start.set(0,.236,-1.066).applyMatrix4(socket.matrixWorld)
         const tx=Math.sign(x)*(Math.abs(x)<40?54+cos(cycle)*7:49+offset*1.4)
         const tz=Math.abs(x)<40?-53:-7+21*sin(cycle+offset)
         giant.end.set(tx,ground(tx,tz)+1,tz)
@@ -630,6 +527,5 @@ export function createLegions(scene, ground) {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate=true
     }
   }
-  update(0)
   return update
 }

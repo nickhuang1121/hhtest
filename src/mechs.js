@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {isTitan,rigTitan,titanParts} from './titans.js'
 import {helmet} from './helmets.js'
 import {backpack} from './pack.js'
 import {legs} from './greaves.js'
@@ -11,7 +12,9 @@ const styles={
   ally: [0xffb602,0xd88906,0xa9a9a4,0x292727,0xff2909],
   foe:  [0x1b675f,0x377e72,0x9a9893,0x1e2427,0xff3611],
   elite:[0x25232b,0xb18437,0x99999a,0x15151b,0xf1240f],
-  boss: [0x354b32,0x7b784d,0x8e8d80,0x202123,0xff3c0a]
+  guard:[0x354b32,0x7b784d,0x8e8d80,0x202123,0xff3c0a],
+  boss: [0x25242c,0xc58d4d,0x988e7f,0x18181c,0x55d9fc],
+  auric:[0xeaa714,0xc68d50,0x948d81,0x191820,0x61cfff]
 }
 export const suits=Object.keys(styles)
 let unit=0,grain
@@ -20,6 +23,7 @@ export function loadOcclusion(data){
   const view=new DataView(data)
   let offset=0
   for(const name of suits){
+    if(offset===view.byteLength)break
     const count=view.getUint32(offset,true)
     offset+=4
     occlusion.set(name,new Uint8Array(data,offset,count))
@@ -60,8 +64,9 @@ function forge(){
   grain.magFilter=T.LinearFilter;grain.generateMipmaps=true;grain.needsUpdate=true
   return grain
 }
-function panoply(){
+function panoply(giant){
   const mat=new T.MeshStandardMaterial({vertexColors:true,metalness:1,roughness:1})
+  mat.customProgramCacheKey=()=>giant?'titan':'infantry'
   mat.onBeforeCompile=shader=>{
     shader.uniforms.weather={value:forge()}
     const info='varying vec3 localPoint; varying vec3 shellNormal; varying vec3 surface; varying vec3 lamps;\n'
@@ -69,8 +74,8 @@ function panoply(){
       .replace('#include <begin_vertex>','#include <begin_vertex>\n localPoint=position; shellNormal=normal; surface=finish; lamps=luminous;')
     shader.fragmentShader=info+'uniform sampler2D weather;\n'+shader.fragmentShader
       .replace('#include <color_fragment>',`#include <color_fragment>
-      vec3 tri = pow(abs(normalize(shellNormal)),vec3(4.0));
-      tri /= dot(tri,vec3(1.0));
+      vec3 tri = pow(abs(shellNormal),vec3(4.0));
+      tri /= max(dot(tri,vec3(1.0)),.0001);
       vec3 loc=localPoint*1.28;
       vec3 patina=texture2D(weather,loc.yz).rgb*tri.x+texture2D(weather,loc.xz).rgb*tri.y+texture2D(weather,loc.xy).rgb*tri.z;
       float bare=max(smoothstep(.709,.847,patina.r),patina.b*.78)*surface.z;
@@ -82,6 +87,8 @@ function panoply(){
       .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n metalnessFactor=mix(surface.x,.78,bare);')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(surface.y+.34*(patina.r-.5)+dust*.42,.27,.91);')
       .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=lamps;')
+    if(giant)shader.fragmentShader=shader.fragmentShader.replace('#include <fog_fragment>',
+      T.ShaderChunk.fog_fragment.replace('mix( gl_FragColor.rgb, fogColor, fogFactor )','mix( gl_FragColor.rgb, fogColor, .57*fogFactor )'))
   }
   return mat
 }
@@ -122,8 +129,9 @@ function bake(pieces,style){
     const dark=Math.max(paint.r,paint.g,paint.b)<.035
     const plated=hex===style.armor||hex===style.trim
     const grey=Math.max(paint.r,paint.g,paint.b)-Math.min(paint.r,paint.g,paint.b)<.102
-    const metal=plated?.43:dark?.38:grey?.72:.45
-    const rough=plated?.388:dark?.51:grey?.351:.49
+    const gilt=isTitan(style.kind)&&hex===style.trim
+    const metal=gilt?.69:plated?.43:dark?.38:grey?.72:.45
+    const rough=gilt?.34:plated?.388:dark?.51:grey?.351:.49
     const hue=m.emissive?.clone().multiplyScalar(m.emissiveIntensity)||new T.Color(0)
     const src=a.attributes.position
     for(let i=0;i<src.count;i++){
@@ -152,6 +160,11 @@ function bake(pieces,style){
 function pattern(kind){
   const [armor,trim,metal,dark,light]=styles[kind]
   const style={kind,armor,trim,metal,dark,light}
+  if(isTitan(kind)){
+    const model=bake(titanParts(style),style)
+    cache.set(kind,model)
+    return model
+  }
   const parts=legs(style)
   const {body,head,left,right,kit}=Object.fromEntries(['body','head','left','right','kit'].map(key=>[key,parts[key]=new T.Group()]))
   const skull=helmet(style)
@@ -167,12 +180,13 @@ function pattern(kind){
   return model
 }
 export function makeMech(kind='hero'){
-  const boss=kind==='boss',single=boss||kind==='hero',elite=kind==='elite'
+  const boss=kind==='guard',single=boss||kind==='hero',elite=kind==='elite'
   const {geometry,joints,tip}=cache.get(kind)||pattern(kind)
-  const root=new T.Group(),mesh=new T.SkinnedMesh(geometry,panoply())
+  const root=new T.Group(),mesh=new T.SkinnedMesh(geometry,panoply(isTitan(kind)))
   mesh.castShadow=mesh.receiveShadow=true
   mesh.boundingSphere=new T.Sphere(new V(0,1.54,0),2.38)
   root.name=kind;root.add(mesh)
+  if(isTitan(kind))return rigTitan(kind,root,mesh,joints)
   const bones={}
   function bind(name,parent,position){
     const b=new T.Bone()
@@ -195,7 +209,6 @@ export function makeMech(kind='hero'){
   muzzle.position.set(...tip).sub(new V(single?-.582:0,2.045,0))
   kit.add(muzzle)
   mesh.bind(new T.Skeleton(joints.map(name=>bones[name])))
-  if(boss)mesh.scale.set(3.46,3.16,3.27)
   root.addEventListener('removed',()=>mesh.skeleton.dispose())
   let phase=single?0:++unit%12*2.38,prev
   const spread=elite?0:kind==='foe'?.207:kind==='ally'?.169:boss?.14:.086

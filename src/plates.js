@@ -64,7 +64,7 @@ export function tools(group) {
 export function shoulder(g,s,style){
   const {armor,trim,kind,metal,dark}=style
   const {sphere,mesh,cable,box}=tools(g)
-  const big=kind==='boss', elite=kind==='elite',friendly=kind==='hero'||kind==='ally'
+  const big=kind==='guard', elite=kind==='elite',friendly=kind==='hero'||kind==='ally'
   const paint=elite?trim:kind==='foe'&&s<0?0x282326:armor
   const x=s*(big?.635:.604), z=.008
   const radius=big?1.1:1
@@ -136,7 +136,7 @@ export function shoulder(g,s,style){
 export function breastplate(g,style){
   const {kind,armor,trim,metal,dark}=style
   const {box,sphere,shell,tube,cable,seal,ring}=tools(g)
-  const boss=kind==='boss',elite=kind==='elite',foe=kind==='foe'
+  const boss=kind==='guard',elite=kind==='elite',foe=kind==='foe'
   shell(black,[[1.334,.281,.222],[1.71,.32,.24]])
   for(let i=0;i<5;i++){
     const y=1.434+.063*i
@@ -206,7 +206,7 @@ function grip(g,pos,color,metal,roll=0){
 
 export function sleeves(left,right,kit,style){
   const {armor,metal,trim,dark,kind}=style
-  const hero=kind==='hero',boss=kind==='boss',single=hero||boss
+  const hero=kind==='hero',boss=kind==='guard',single=hero||boss
   const elite=kind==='elite'
   const hands=single?[[-.775,1.81,-.744],[.693,1.27,-.33]]:elite?[[-.725,1.22,-.249],[.725,1.22,-.249]]:[[-.343,1.72,-.866],[.258,1.851,-.615]]
   for(let i=0;i<2;i++){
@@ -265,7 +265,7 @@ function sidearm(g,style,right){
   a.seal(black,-.768,1.932,-1.144,.099,.19)
   a.seal(metal,-.768,1.932,-1.22,.103,.069)
   a.seal(0x090a0b,-.768,1.932,-1.258,.065,.013)
-  if(kind==='boss'){
+  if(kind==='guard'){
     const b=tools(right)
     b.tube(black,[.682,.623,-.333],[.716,2.157,-.333],.055,.06)
     for(const h of [.657,.821,1.584,1.872,2.142])b.tube(brass,[.691,h,-.333],[.691,h+.058,-.333],.071,.071)

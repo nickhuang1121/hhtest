@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
+import {titanScale} from './titans.js'
 import {makeGallery} from './gallery.js'
 import {makeWorld} from './world.js'
 import {makeMech,loadOcclusion} from './mechs.js'
@@ -41,7 +42,7 @@ export function buildView(canvas,sound,options) {
   let updateWorld
   ready=new Promise((resolve,reject)=>{
     const manager=new T.LoadingManager(resolve,undefined,url=>reject(Error('無法讀取 '+url)))
-    new T.FileLoader(manager).setResponseType('arraybuffer').load(import.meta.env.BASE_URL+'occlusion.bin',loadOcclusion)
+    new T.FileLoader(manager).setResponseType('arraybuffer').load(import.meta.env.BASE_URL+'armour.bin',loadOcclusion)
     updateWorld=makeWorld(scene,manager)
   })
   const fx=makeFx(scene)
@@ -68,8 +69,23 @@ export function buildView(canvas,sound,options) {
       let obj=pool.pop()
       if(!obj){
         obj=makeMech(unit.kind)
-        obj.shadow=new T.Mesh(plane,shadowMat)
-        obj.shadow.scale.setScalar(unit.kind==='boss'?11:3.1)
+        if(unit.kind==='boss'){
+          obj.shadow=new T.Group()
+          const soles=[new T.Mesh(plane,shadowMat),new T.Mesh(plane,shadowMat)]
+          obj.shadow.add(...soles)
+          obj.floor=(i,x,z,lift)=>{
+            const y=obj.root.rotation.y,p=obj.root.position
+            const dx=(x*cos(y)+z*sin(y))*titanScale
+            const dz=(z*cos(y)-x*sin(y))*titanScale
+            const h=ground(p.x+dx,p.z+dz)-p.y
+            soles[i].position.set(dx,h+.09,dz)
+            soles[i].scale.setScalar(6.7-lift*1.26)
+            return h/titanScale
+          }
+        }else{
+          obj.shadow=new T.Mesh(plane,shadowMat)
+          obj.shadow.scale.setScalar(3.1)
+        }
         obj.paint=obj.mesh.material
       }
       actors.set(unit,obj)
@@ -144,7 +160,7 @@ export function buildView(canvas,sound,options) {
       case 'hit':sound.play('hit',.61);break
       case 'kill':
       case 'down':{
-        const large=a.kind==='boss',size=large?6.3:1.55
+        const large=a.kind==='boss',size=large?11:1.55
         const p=a.p.clone().add(new V(0,size*.65,0))
         fx.burst(p,hot,size);flash(p,size*62)
         if(large){fx.ring(a.p,hot,27,1.6);fx.beam(p,p.clone().add(new V(10,140,-9)),0xffca76,3,1.27)}
@@ -177,9 +193,9 @@ export function buildView(canvas,sound,options) {
       m.root.position.copy(u.p)
       m.root.rotation.y=-u.yaw
       m.root.visible=u!==game.hero || camera.position.distanceTo(spot.copy(u.p).add(new V(0,2,0)))>1.87
-      m.shadow.position.copy(u.p);m.shadow.position.y+=.095
+      m.shadow.position.copy(u.p);if(!m.floor)m.shadow.position.y+=.095
       const raise=T.MathUtils.smoothstep(Math.max(.46-u.cd,u.recoil*.44,u.linger),0,.34)
-      m.animate(game.t,u.speed,u.recoil,u.pitch,raise)
+      m.animate(game.t,u.speed,u.recoil,u.pitch,raise,null,m.floor)
       if(m.paint)m.paint.color.setScalar(1+u.flash*35)
     }
     circles.forEach(c=>c.visible=false)

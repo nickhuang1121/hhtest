@@ -2,12 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Ray, Vector3} from 'three'
 import {beaconPos, ground, obstacles} from '../src/terrain.js'
-import {FIRST_WAVE, HOLD, RADIUS, RELOAD, blocked} from '../src/battle.js'
+import {FIRST_WAVE, HOLD, RADIUS, RELOAD, blocked, eye} from '../src/battle.js'
 
 const {atan2, sin, cos, hypot} = Math
 const dt = 1/60
 const idle = {x:0, y:0, yaw:0, pitch:0}
-const eye = u => u.p.clone().add(new Vector3(0, u.kind === 'boss' ? 5.4 : 1.7, 0))
 const distance = (a,b) => hypot(a.x-b.x, a.z-b.z)
 const sight = (hero,p) => new Ray(eye(hero), p.clone().sub(eye(hero)).normalize())
 

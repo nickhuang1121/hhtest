@@ -1,10 +1,9 @@
 // The spectator plays the same encounter through normal movement and skill inputs.
 // A separate camera watches it, leaving the pilot's view ray independent of cuts.
 import {Ray,Vector3 as V,MathUtils} from 'three'
-import {blocked} from './battle.js'
+import {blocked,eye} from './battle.js'
 import {beaconPos,ground} from './terrain.js'
 const {sin,cos,atan2,hypot,min,max}=Math
-const eye=u=>u.p.clone().add(new V(0,u.kind==='boss'?5.4:1.7,0))
 export function pilot(game,dt){
   const h=game.hero
   let target,near=Infinity
@@ -43,10 +42,10 @@ export function director(){
       to.copy(h).add(new V(.55,2.72,-4.2))
       fov=64
     }else if(chapter===0){
-      const a=v-2.8
-      from.set(-58+sin(a*.25)*7,6.7+a*.9,26-a*3.4)
-      to.set(-52,6,-22)
-      fov=57
+      const a=Math.min(7,v-2.8)
+      from.set(-17-1.72*a,8.4+a*1.38,-8-.46*a)
+      to.set(-33,17.8,-57)
+      fov=59
     }else if(chapter===1){
       const s=v%24
       if(s<4.2){
@@ -54,15 +53,15 @@ export function director(){
         to.copy(h).add(new V(.25,1.75,0))
         fov=44
       }else if(s<8.5){
-        from.set(40+s*2.1,10-s*.5,-22+s*.77)
-        to.set(42,12,-56)
+        from.set(19+(s-4.2)*2.4,13+s*.48,-6-s*.48)
+        to.set(34,16.1,-56)
         fov=58
       }else if(s<13.2){
         from.set(4+(s-8.5)*2.7,22-(s-8.5),16)
         to.set(0,.6,-10)
       }else if(s<17.2){
         from.set(53+(s-13.2)*1.86,6.9,20-(s-13.2)*3.2)
-        to.set(55,2,-17)
+        to.set(55,4.7,-17)
         fov=60
       }else if(s<21.2){
         const a=(s-17.2)*.44
@@ -77,13 +76,13 @@ export function director(){
     }else{
       const b=game.boss.p
       if(v<2.15 && !game.result){
-        from.copy(b).add(new V(10-v*3,1.7,15))
-        to.copy(b);to.y+=5.7
+        from.copy(b).add(new V(12-v*3,2.1,24))
+        to.copy(b);to.y+=8.8
         fov=51
       }else{
         from.set(10+4*sin(v*.55),6.5+finish*2,h.z+8)
         to.copy(b).lerp(h,.33)
-        to.y+=3.7
+        to.y+=6.8
         fov=55
       }
     }

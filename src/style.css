@@ -11,7 +11,7 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 button svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
 button:active{transform:scale(.96)}
 #home{background:#090e13}
-.art{background:linear-gradient(0deg,#04070ad9,transparent 18%,transparent 88%,#080d113b),linear-gradient(90deg,#070d11ac,#050b115e 33%,transparent 61%),url('/centurion.webp') center 38%/cover no-repeat}
+.art{background:linear-gradient(0deg,#04070ad9,transparent 18%,transparent 88%,#080d113b),linear-gradient(90deg,#070d11ac,#050b115e 33%,transparent 61%),url('/titan-siege.webp') center 38%/cover no-repeat}
 .brand,.footer,#tools,.intro{position:absolute;left:6.6%;display:flex;align-items:center}
 .brand,#tools{top:max(4.8%,env(safe-area-inset-top));height:44px}
 .brand{gap:13px;font:600 clamp(12px,1.08vw,19px) var(--mono);letter-spacing:.22em;color:#f2f1ea}
@@ -107,7 +107,7 @@ kbd{border:1px solid #ffffff73;border-radius:3px;padding:2px 5px;display:inline-
   #hint{bottom:19%}
 }
 @media(max-aspect-ratio: 3/4){
-  .art{background-image:linear-gradient(0deg,#03070cef,transparent 80%),linear-gradient(90deg,#060b1090,transparent),url('/centurion.webp');background-position:66% center}
+  .art{background-image:linear-gradient(0deg,#03070cef,transparent 80%),linear-gradient(90deg,#060b1090,transparent),url('/titan-siege.webp');background-position:66% center}
   h1{width:78vw}
   .intro{top:57%}
   .intro nav{margin-top:6vh;width:66vw}
@@ -222,4 +222,24 @@ h1{gap:0;width:max-content;filter:drop-shadow(0 5px 8px #020508b5)}
   #gallery{--size:36px}
   #gallery header img{display:none}
   #suitList,.turntable{gap:8px}
+}
+
+@media(max-aspect-ratio:4/5){
+  #gallery{--size:min(40px,10vw)}
+  #suitList{gap:min(2.6vw,11px)}
+}
+@media(max-height:550px) and (min-aspect-ratio:4/5){
+  #suitList{--size:min(36px,8.4vh);gap:min(8px,2vh);top:54%}
+  #gallery #suitList button{font-size:min(16px,4.6vh)}
+}
+
+/* Keep the bronze face visible above the wordmark on narrow windows. */
+@media(min-aspect-ratio:3/4) and (max-aspect-ratio:7/5){
+  .intro{top:56%;left:5.1%}
+  .wordmark{font-size:8.15vw}
+  .subtit{font-size:2.29vw}
+  .art{background-position:52% 35%}
+}
+@media(max-aspect-ratio:3/4){
+  .art{background-position:58% 35%}
 }

@@ -10,7 +10,7 @@ const nickel=0xada99b, brass=0xab8244
 // individually rolled seams are merged into the torso when the rig is baked.
 export function backpack(style){
   const {kind,armor,trim,metal,dark,light}=style
-  const hero=kind==='hero', boss=kind==='boss', elite=kind==='elite'
+  const hero=kind==='hero', boss=kind==='guard', elite=kind==='elite'
   const detailed=hero||boss
   const shell=elite?dark:armor, casing=kind==='ally'?0x303536:shell
   const collar=elite?trim:boss?brass:nickel
