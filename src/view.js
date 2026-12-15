@@ -1,6 +1,8 @@
 import * as T from 'three'
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js'
+import {makeGallery} from './gallery.js'
 import {makeWorld} from './world.js'
-import {makeMech} from './mechs.js'
+import {makeMech,loadOcclusion} from './mechs.js'
 import {makeFx} from './fx.js'
 import {ground,obstacles} from './terrain.js'
 const V=T.Vector3, {sin,cos,max,min,random}=Math
@@ -27,9 +29,19 @@ export function buildView(canvas,sound,options) {
     camera.updateProjectionMatrix()
   }
   resize()
+  const studio=new RoomEnvironment(),pmrem=new T.PMREMGenerator(renderer)
+  scene.environment=pmrem.fromScene(studio,.042).texture
+  scene.environmentIntensity=.38
+  studio.dispose();pmrem.dispose()
+  let gallery
+  function displayModel(t,dt){
+    gallery.render(t,dt)
+    if(failedShader)throw Error(failedShader)
+  }
   let updateWorld
   ready=new Promise((resolve,reject)=>{
     const manager=new T.LoadingManager(resolve,undefined,url=>reject(Error('無法讀取 '+url)))
+    new T.FileLoader(manager).setResponseType('arraybuffer').load(import.meta.env.BASE_URL+'occlusion.bin',loadOcclusion)
     updateWorld=makeWorld(scene,manager)
   })
   const fx=makeFx(scene)
@@ -58,12 +70,7 @@ export function buildView(canvas,sound,options) {
         obj=makeMech(unit.kind)
         obj.shadow=new T.Mesh(plane,shadowMat)
         obj.shadow.scale.setScalar(unit.kind==='boss'?11:3.1)
-        obj.root.traverse(m=>{
-          if(m.isSkinnedMesh){
-            m.material=m.material.clone()
-            obj.paint=m.material
-          }
-        })
+        obj.paint=obj.mesh.material
       }
       actors.set(unit,obj)
       scene.add(obj.root,obj.shadow)
@@ -89,7 +96,7 @@ export function buildView(canvas,sound,options) {
     const yaw=input.yaw, pitch=input.pitch
     zoom=T.MathUtils.damp(zoom,input.focus?1:0,13,dt)
     const behind=(4.5-zoom*1.12)*cos(pitch)
-    const offset=min(1.35,camera.aspect*1.08)-zoom*.19
+    const offset=-min(1.35,camera.aspect*1.08)+zoom*.19
     const pivot=h.p.clone().add(new V(0,2.44,0))
     const move=new V(cos(yaw)*offset-sin(yaw)*behind,.15-sin(pitch)*4.35,sin(yaw)*offset+cos(yaw)*behind)
     let fraction=1
@@ -171,7 +178,8 @@ export function buildView(canvas,sound,options) {
       m.root.rotation.y=-u.yaw
       m.root.visible=u!==game.hero || camera.position.distanceTo(spot.copy(u.p).add(new V(0,2,0)))>1.87
       m.shadow.position.copy(u.p);m.shadow.position.y+=.095
-      m.animate(game.t,u.speed,u.recoil,u.pitch)
+      const raise=T.MathUtils.smoothstep(Math.max(.46-u.cd,u.recoil*.44,u.linger),0,.34)
+      m.animate(game.t,u.speed,u.recoil,u.pitch,raise)
       if(m.paint)m.paint.color.setScalar(1+u.flash*35)
     }
     circles.forEach(c=>c.visible=false)
@@ -206,5 +214,7 @@ export function buildView(canvas,sound,options) {
     frames++;elapsed+=dt
     if(elapsed>=1){fps=Math.round(frames/elapsed);frames=elapsed=0}
   }
-  return {ready,aim,render,event,reset,camera,resize,get fps(){return fps}}
+  return {ready,aim,render,event,reset,camera,resize,displayModel,
+    get gallery(){return gallery??=makeGallery(renderer,scene.environment)},
+    get fps(){return fps}}
 }

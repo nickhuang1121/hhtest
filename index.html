@@ -6,7 +6,7 @@
 <title>ASHFALL ｜灰燼戰線</title>
 <meta name="description" content="駕駛第七騎士團的先鋒機甲，在燃燒的赫利昂平原突破封鎖、守住信標，呼叫軌道艦隊迎戰巨像。">
 <link rel="icon" href="./mark.svg">
-<link rel="preload" href="./knight.webp" as="image">
+<link rel="preload" href="./centurion.webp" as="image">
 <link rel="stylesheet" href="./src/style.css">
 </head>
 <body>
@@ -35,6 +35,7 @@
     </h1>
     <nav>
       <button class="primary" id="startGame"><svg><use href="#start"/></svg>開始戰役<span class="chev">❯❯</span></button>
+      <button id="catalog"><svg viewBox="0 0 24 24"><path d="M4 13V9a8 8 0 0 1 16 0v4l-2 1v5l-6 3-6-3v-5zM4 9l8 3 8-3M12 12v10M6 14l3 1M18 14l-3 1"/></svg>裝甲圖鑑</button>
       <button data-show="instructions"><svg><use href="#guide"/></svg>作戰指南</button>
       <button data-show="options"><svg><use href="#config"/></svg>遊戲設定</button>
     </nav>
@@ -43,6 +44,29 @@
   <button id="observe"><svg viewBox="0 0 24 24"><path d="M1.5 12S5 5 12 5s10.5 7 10.5 7S19 19 12 19 1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.4"/></svg>觀戰模式</button>
 </section>
 <div id="tools"><button id="audio" aria-label="音效" title="音效 (M)"><svg><use href="#vol"/></svg></button><button id="full" aria-label="全螢幕" title="全螢幕 (F)"><svg><use href="#expand"/></svg></button></div>
+<section id="gallery" aria-label="裝甲圖鑑" hidden>
+  <header><img src="./mark.svg" alt=""><div>裝甲圖鑑<small>ARMOURY　/　VII</small></div></header>
+  <button id="exitGallery" class="quit" aria-label="返回主選單"><svg><use href="#close"/></svg></button>
+  <div id="suitList" aria-label="選擇角色">
+    <button aria-label="黃甲百夫長" style="--swatch:#eca60f;--edge:#a12515">I</button>
+    <button aria-label="黃甲軍團兵" style="--swatch:#ffc124;--edge:#ffcc59">II</button>
+    <button aria-label="青綠突擊兵" style="--swatch:#226f65;--edge:#89b3ab">III</button>
+    <button aria-label="黑金禁衛" style="--swatch:#312935;--edge:#d7a558">IV</button>
+    <button aria-label="焚星巨像" style="--swatch:#49593e;--edge:#829274">V</button>
+  </div>
+  <div class="turntable">
+    <button id="bigger" aria-label="放大" title="放大">＋</button>
+    <button id="smaller" aria-label="縮小" title="縮小">−</button>
+    <button id="rotateModel" aria-label="自動旋轉" title="自動旋轉" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 8a10 4.5 0 1 0 6-1M6 5 3 9l5 2M12 3v15"/></svg></button>
+    <button id="restoreModel" aria-label="重設視角" title="重設視角"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/><circle cx="12" cy="12" r="3"/></svg></button>
+  </div>
+  <div class="modelChooser">
+    <button id="prevModel" aria-label="上一款"><svg viewBox="0 0 24 24"><path d="m15 3-9 9 9 9"/></svg></button>
+    <div aria-live="polite"><small><span id="suitRole"></span>　/　REF. <span id="suitNo"></span></small><strong id="suitName"></strong></div>
+    <button id="nextModel" aria-label="下一款"><svg viewBox="0 0 24 24"><path d="m9 3 9 9-9 9"/></svg></button>
+  </div>
+  <span class="modelTips">拖曳旋轉　·　放大後上下拖曳查看細節</span>
+</section>
 <section id="game" hidden>
   <canvas id="display"></canvas>
   <div id="ops"><small id="phase"></small><strong id="objective"></strong><div id="taskbar"><i></i></div></div>

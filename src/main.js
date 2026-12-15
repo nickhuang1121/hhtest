@@ -124,6 +124,8 @@ document.addEventListener('pointerlockchange',()=>{
   }
 })
 function home(){
+  show('#gallery',false)
+  if(location.hash==='#gallery')history.replaceState(null,'',location.pathname+location.search)
   mode='home';movie=null;show('#film',false);release();modal(null);sound.setPaused(true)
   show('#home');show('#game',false);show('#loading',false)
   status()
@@ -134,6 +136,31 @@ function error(e){
   $('#error p').textContent='請確認 Safari 能使用 WebGL 2，並重新載入。 '+String(e.message||e).slice(0,320)
   modal('error')
 }
+async function loadView(){
+  if(!view){
+    const {buildView}=await import('./view.js')
+    view=buildView(viewport,sound,opts)
+  }
+  await view.ready
+}
+async function gallery(){
+  if(mode!=='home')return
+  mode='loading';modal(null);show('#loading')
+  try{
+    await loadView()
+    view.resize()
+    view.gallery.select(0)
+    view.displayModel(0,0)
+    show('#home',false);show('#loading',false);show('#gallery')
+    mode='gallery'
+    if(location.hash!=='#gallery')history.replaceState(null,'','#gallery')
+  }catch(e){error(e)}
+}
+on('#catalog',gallery)
+window.addEventListener('hashchange',()=>{
+  if(location.hash==='#gallery')gallery()
+  else if(mode==='gallery')home()
+})
 async function start(spectate=false){
   if(mode==='loading')return
   movie=spectate?director():null
@@ -142,11 +169,7 @@ async function start(spectate=false){
   input.yaw=0;input.pitch=-.044
   sound.start()
   try{
-    if(!view){
-      const {buildView}=await import('./view.js')
-      view=buildView(viewport,sound,opts)
-      await view.ready
-    }
+    await loadView()
     view.reset();hud.reset()
     game=new Battle(opts.level,(...args)=>{view.event(...args);hud.event(...args)})
     if(movie)movie(view.camera,game,0);else view.aim(game,input,0)
@@ -191,9 +214,13 @@ window.addEventListener('keydown',e=>{
   if(e.repeat)return
   const k=e.code
   if(k==='Escape'||k==='KeyP'){
-    if(mode==='battle')pause()
+    if(mode==='gallery')home()
+    else if(mode==='battle')pause()
     else if(panel)close()
     return
+  }
+  if(mode==='gallery'&&(k==='ArrowLeft'||k==='ArrowRight')){
+    view.gallery.next(k==='ArrowLeft'?-1:1);e.preventDefault();return
   }
   if(k==='KeyM'){toggle();return}
   if(k==='KeyF'){fullscreen();return}
@@ -253,6 +280,9 @@ const down=code=>Number(keys.has(code))
 function frame(time){
   const dt=Math.min(.066,Math.max(0,(time-prev)*.001));prev=time
   if(mode==='home')drawAsh(time*.001)
+  else if(mode==='gallery'){
+    try{view.displayModel(time*.001,dt)}catch(e){error(e)}
+  }
   else if(mode==='battle'){
     try{
       input.x=down('KeyD')-down('KeyA')+stickX
@@ -285,3 +315,5 @@ function frame(time){
   requestAnimationFrame(frame)
 }
 requestAnimationFrame(frame)
+
+if(location.hash==='#gallery')gallery()

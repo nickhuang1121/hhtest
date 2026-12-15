@@ -1,6 +1,6 @@
-# 原創美術素材
+# 美術素材
 
-內建 ImageGen 產生以下三張圖。遊戲使用 WebP 壓縮版。下列是生成時的完整提示詞。
+以下為內建 ImageGen 產生的美術素材。遊戲使用 WebP 壓縮版。下列是生成時的完整提示詞。
 
 ## public/knight.webp
 
@@ -13,3 +13,15 @@ Create an edge-to-edge 2:1 very wide equirectangular panoramic skybox environmen
 ## public/basalt.webp
 
 A square, perfectly seamless repeating tile PBR diffuse ground texture, 1024x1024, orthographic view straight down on a 5 meter patch of a battle-scarred volcanic wasteland. Coal grey cracked basalt rocks embedded in compacted dark brown gravelly ash, tightly packed fine rugged slate shards of varied sizes, patches of fine dust and dark scorched streaks, tiny flecks of rust, physically realistic, razor sharp photogrammetry scan quality micro-details. Natural irregular patches of flatter cracked mud and coarse stones. Uniform soft overcast light, no directional shadows, no perspective, no vignette, no objects, no grass, no lava, no text. Must tile at all edges.
+
+## public/centurion.webp
+
+新版封面以初版構圖和兩張使用者提供的黃甲模型照片為參考，透過 ImageGen 生成。照片五中間的指揮官是主角，照片四用來補充肩甲與背包細節。實際遊戲角色另以 Three.js 幾何建模。
+
+Use case: compositing
+Asset type: Full-bleed widescreen 16:9 game main menu art, film-grade cinematic photorealism. Artwork only, no writing anywhere.
+Edit target: Image 1, the dark knight in the burning fortress. Retain its dramatic battlefield, monumental scale, horizontal composition, and movie-poster finish. Completely replace the large black foreground knight, including ALL of his helmet, armour, drapery and decoration.
+Character reference: Image 2, specifically the yellow commander in the middle of the three figures. Recreate this exact leader as a life-size, physically convincing armored colossus. Image 3 is a supporting detail reference only for the yellow paint, rounded pauldrons, backpack and beaked face construction. Use the red crest, cyan eyes and temple optic of the middle figure in Image 2.
+Foreground: One enormous, commanding three-quarter bust, from lower chest up, dominating the right side. His head is turned towards screen left and tilted slightly down, both eyes visible, face centered at 75% of the frame width and 38% height. Maintain the intimate monumental scale of Image 1. Fill the lower right edge with the near shoulder. Broad domed amber-yellow helmet with TWO separate, piercing, luminous cyan eye lenses set deep in dark angled sockets, sharply divided by the solid yellow nose bridge. A distinct long, smoothly projecting pointed yellow beak faceplate with a few small black lateral ventilation slots. A small silver circular sight with a glint of blue glass at his temple. Thick, red horsehair crest flaring in a broad semicircular fan across the helmet from ear to ear, held by dark steel hardware. Preserve the vivid red crest within frame. Massive smooth rounded bell-shaped yellow shoulder shells, near shoulder studded with several large hemispherical steel rivets. Segmented black and steel hoses draped across a heavy yellow chest, metal collar and round industrial chest boss, a glimpse of curved ribbed power pack behind. Battle-worn enamel in unmistakable saturated warm golden yellow, grained steel exposed at worn edges, scratches, a scattering of deep paint chips, soot in seams. No cape or scarf, no filigree, no T visor, no human flesh, no visible hands.
+Background: Preserve the colossal bipedal siege machine looming in the center distance, gothic cathedral spires and stone arches lit from behind by billowing orange fires, distant marching troops beneath torn crimson standards, sparks drifting through smoke. Cinematic atmospheric perspective, high local contrast on armor, cool reflected light on steel and hot firelight rim, very finely resolved detail. Maintain a large dark quiet area on the left 45% with soft deep charcoal-blue smoke fading naturally into the scene, for title space to be added separately. Keep bright focal points to the right of this quiet area.
+Avoid: titles, lettering, captions, numbers, UI, watermarks, logos, borders, miniatures, diorama, toy plastic, flat illustration. A single immersive edge-to-edge cinematic scene.

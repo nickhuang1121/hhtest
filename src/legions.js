@@ -65,46 +65,158 @@ function foundry() {
   return {box, hub, finish}
 }
 
-function infantry({paint, trim, shell}) {
-  const body = foundry(), thigh = foundry(), shin = foundry()
-  const {box} = body
-  // All figures face local +Z. Their origin is the hip swivel.
-  box(BLACK, 0,.02,0, .53,.27,.39)
-  box(shell, 0,.43,.08, .49,.68,.38, {taper:1.39,dz:.16})
-  box(trim, 0,.61,.315, .56,.25,.16, {pitch:.25})
-  box(IRON, 0,.86,.23, .38,.38,.37, {taper:.88,bevel:.083})
-  box(BLACK,0,.9,.401,.367,.117,.058,{bevel:.026})
-  box(trim,0,.819,.44,.092,.147,.04,{taper:.6})
-  box(trim,0,1.048,.23,.081,.143,.419,{taper:.74})
-  box(trim,0,.56,.399,.104,.175,.055,{taper:1.54})
-  box(BLACK,0,.13,.28,.6,.091,.097)
-  box(trim,0,.13,.34,.133,.108,.048,{roll:PI*.25})
-  box(0x7b1822,0,-.106,.243,.222,.442,.06,{pitch:-.16,taper:1.26})
-  box(LIGHT, 0,.9,.42, .32,.069,.046)
-  box(paint, 0,1.04,.225, .4,.133,.41, {taper:.83,bevel:.085})
-  box(IRON, 0,.52,-.241, .56,.681,.31, {pitch:.19})
-  box(LIGHT, 0,.641,-.401, .32,.064,.048)
-  for (const s of SIDES) {
-    box(trim,s*.395,.53,.15,.4,.063,.516,{roll:-s*.25,bevel:.092})
-    box(trim,s*.41,.667,.15,.065,.28,.513,{roll:-s*.25})
-    box(BLACK,s*.20,.616,-.457,.172,.36,.128,{bevel:.035})
-    body.hub(trim,s*.2,.682,-.535,.05,.096,'z')
-    body.hub(LIGHT,s*.2,.682,-.567,.03,.059,'z')
-    box(shell, s*.39,.426,.21, .246,.42,.31, {dz:-.15})
-    box(paint, s*.395,.635,.145, .37,.312,.497, {roll:-s*.25,taper:.83,bevel:.086})
-    box(GREY, s*.225,.54,-.337,.122,.511,.25,{pitch:.19,taper:1.2})
-    box(GREY, s*.32,.36,.477, .22,.22,.575, {pitch:-.29,yaw:s === 1 ? -.79 : .1})
+// Distant troops retain the silhouettes and faction colours of the close rigs.
+// Weld adjacent rings for soft highlights on plate. The cap vertices are
+// separate to leave a crisp rim on each edge of a vambrace or greave.
+function rankPart(){
+  const pos=[],rgb=[],uv=[],idx=[]
+  const pigments=new Map(), up=new V(0,1,0)
+  function vertex(p,c){
+    if(!pigments.has(c))pigments.set(c,new T.Color(c===LIGHT?BLACK:c))
+    const tint=pigments.get(c)
+    pos.push(p.x,p.y,p.z)
+    rgb.push(tint.r,tint.g,tint.b)
+    uv.push(c===LIGHT?.75:.25,.5)
   }
-  box(trim,-.305,.537,1.165,.243,.261,.053)
-  box(BLACK,-.305,.531,.776,.216,.241,.99)
-  box(shell,-.305,.57,.76,.233,.233,.494)
-  box(LIGHT,-.305,.542,1.28,.126,.105,.027)
-  thigh.box(IRON,0,-.252,0,.253,.538,.289,{taper:1.12})
-  shin.box(shell,0,-.193,0,.264,.493,.31,{taper:1.14})
-  shin.box(paint,0,-.058,.153,.241,.202,.133,{taper:1.23,pitch:.2})
-  shin.box(trim,0,-.182,.171,.24,.037,.044)
-  shin.box(BLACK,0,-.425,.065,.265,.176,.431)
-  return [body.finish(), thigh.finish(), shin.finish()]
+  function profile(at,axis,rows,n=8,cap=3){
+    const origin=new V(...at)
+    const q=new T.Quaternion().setFromUnitVectors(up,new V(...axis).normalize())
+    for(let k=0;k<rows.length;k++){
+      const [t,rx,rz,c,x=0,z=0,beak=0]=rows[k]
+      const base=pos.length/3
+      for(let i=0;i<n;i++){
+        const a=i*TAU/n
+        const p=new V(x+rx*sin(a),t,z+rz*cos(a)+(i===0?beak:0))
+        vertex(p.applyQuaternion(q).add(origin),c)
+        if(k){
+          const u=base+i,v=base+(i+1)%n
+          idx.push(u-n,v-n,u,v-n,v,u)
+        }
+      }
+    }
+    for(const side of [0,1]){
+      if(!(cap&(1<<side))) continue
+      const [t,rx,rz,c,x=0,z=0,beak=0]=rows[side?rows.length-1:0]
+      const base=pos.length/3
+      for(let i=0;i<n;i++){
+        const a=i*(side?1:-1)*TAU/n
+        vertex(new V(x+rx*sin(a),t,z+rz*cos(a)+(i===0?beak:0)).applyQuaternion(q).add(origin),c)
+        if(i>=2)idx.push(base,base+i-1,base+i)
+      }
+    }
+  }
+  function solid(c,source,x,y,z,rx=0,ry=0,rz=0){
+    const base=pos.length/3,rot=new T.Euler(rx,ry,rz)
+    const p=new V(),mid=new V(x,y,z)
+    for(let j=0;j<source.attributes.position.count;j++){
+      vertex(p.fromBufferAttribute(source.attributes.position,j).applyEuler(rot).add(mid),c)
+    }
+    if(source.index)for(const i of source.index.array)idx.push(base+i)
+    else for(let i=base;i<pos.length/3;i++)idx.push(i)
+    source.dispose()
+  }
+  const box=(c,x,y,z,w,h,d,rx,ry,rz)=>solid(c,new T.BoxGeometry(w,h,d),x,y,z,rx,ry,rz)
+  const stud=(c,x,y,z,r)=>solid(c,new T.OctahedronGeometry(r),x,y,z)
+  function plate(c,s,a,b,d,e){
+    const base=pos.length/3
+    for(const [x,y,z] of s>0?[a,b,d,e]:[e,d,b,a])vertex(new V(s*x,y,z),c)
+    idx.push(base,base+1,base+2,base,base+2,base+3)
+  }
+  function finish(){
+    const g=new T.BufferGeometry()
+    g.setIndex(idx)
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3))
+    g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+    g.computeVertexNormals()
+    return g
+  }
+  return {profile,box,stud,plate,finish}
+}
+
+function infantry({enemy}){
+  const paint=enemy?0x218780:0xffb312, dark=enemy?0x104747:0x9c580b
+  const edge=enemy?0x6cb1a6:0xffd454, steel=0x99978c
+  const body=rankPart(),thigh=rankPart(),shin=rankPart()
+  const {profile,box,stud,plate}=body, origin=[0,0,0],up=[0,1,0]
+  // The torso faces local +Z with the origin on the hip swivel.
+  profile(origin,up,[
+    [-.108,.142,.16,dark],[.059,.274,.215,paint],[.128,.261,.213,BLACK],
+    [.226,.221,.174,IRON],[.495,.337,.266,paint,0,.056],
+    [.662,.324,.252,paint,0,.099],[.747,.213,.202,dark,0,.125]
+  ])
+  box(paint,0,.106,.213,.19,.116,.053)
+  profile([0,.506,.344],[0,0,1],[[0,.086,.086,IRON],[.036,.057,.057,steel]],8,2)
+  // A single continuous crown flows down to the forward point of the visor.
+  profile(origin,up,[
+    [.696,.123,.149,dark,0,.186,.089],[.843,.162,.179,paint,0,.168,.068],
+    [.943,.164,.183,paint,0,.155],[1.02,.129,.137,paint,0,.158],
+    [1.075,.051,.062,edge,0,.151]
+  ],10)
+  for(const s of SIDES){
+    plate(BLACK,s,[.005,.855,.418],[.139,.88,.289],[.139,.946,.27],[.005,.909,.38])
+    plate(LIGHT,s,[.015,.866,.407],[.115,.894,.319],[.126,.93,.295],[.015,.897,.386])
+    for(let i=0;i<2;i++){
+      const x=.102+.026*i,z=.327-.039*i
+      plate(IRON,s,[x-.009,.738,z],[x+.009,.738,z-.015],[x+.013,.828,z-.016],[x-.005,.828,z])
+    }
+    plate(steel,s,[.012,.485,.351],[.281,.632,.291],[.271,.693,.285],[.012,.551,.365])
+    const paul=s<0&&enemy?BLACK:paint
+    profile([s*.434,.667,.105],[-s*.248,1,0],[
+      [-.181,.218,.263,IRON],[-.15,.234,.281,paul],
+      [.082,.191,.246,paul],[.165,.126,.161,paul],
+      [.201,.042,.054,paul]
+    ],10)
+    if(s<0){
+      for(const [y,z,x] of [[.587,.341,-.555],[.738,.309,-.51],[.693,.224,-.62],[.79,.173,-.563]]){
+        stud(steel,x,y,z,.045)
+      }
+    }
+    profile([s*.451,.367,.173],[-s*.11,1,-.19],[
+      [-.092,.099,.112,dark],[.226,.125,.136,paint]
+    ],7,1)
+    const end=s<0?[-.221,.433,.596]:[-.057,.426,.884]
+    const from=[s*.459,.344,.196]
+    const axis=new V(...end).sub(new V(...from))
+    profile(from,axis.toArray(),[
+      [-.082,.097,.11,dark],[.04,.117,.118,paint],
+      [axis.length()-.046,.079,.084,paint]
+    ],7)
+    box(paint,...end,.161,.157,.183,0,s*.2)
+  }
+  // Ribbed transverse radiator, rounded ends and sloping vent bells.
+  box(enemy?paint:GREY,0,.593,-.231,.486,.602,.296,.115)
+  for(let i=-1;i<=1;i++){
+    const y=.497+i*.094,z=-.401+i*.0108
+    plate(BLACK,1,[.161,y-.032,z],[-.161,y-.032,z],[-.161,y+.032,z+.007],[.161,y+.032,z+.007])
+  }
+  profile([0,.96,-.255],[1,0,0],[
+    [-.339,.111,.111,paint],[-.229,.163,.163,dark],
+    [-.161,.167,.167,IRON],[.161,.167,.167,IRON],
+    [.229,.163,.163,dark],[.339,.111,.111,paint]
+  ],8,0)
+  for(let i=-2;i<=2;i++){
+    profile([.061*i,.96,-.255],[1,0,0],[[-.021,.19,.19,steel],[.021,.19,.19,steel]],6,0)
+  }
+  for(const s of SIDES){
+    profile([s*.345,.93,-.26],[s*.748,-.644,-.208],[
+      [-.106,.047,.047,enemy?steel:paint],[-.02,.121,.121,steel],
+      [.097,.079,.079,GREY],[.154,.114,.114,steel],[.16,.088,.088,BLACK]
+    ],6,2)
+    profile([s*.241,.292,-.277],up,[[0,.061,.061,BLACK],[.374,.088,.088,paint]],5,1)
+  }
+  box(BLACK,-.138,.523,.789,.168,.203,.977)
+  box(IRON,-.138,.567,.735,.198,.214,.517)
+  box(steel,-.138,.525,1.147,.176,.222,.046)
+  box(LIGHT,-.138,.532,1.279,.116,.101,.026)
+  thigh.profile(origin,up,[[-.518,.114,.132,BLACK],[-.409,.133,.146,paint],[.038,.16,.164,paint]],6)
+  // The foot and flared greave share a single tapered surface.
+  shin.profile(origin,up,[
+    [-.49,.148,.219,BLACK,0,.065],[-.443,.159,.224,dark,0,.059],
+    [-.336,.16,.174,paint],[-.108,.122,.144,paint],
+    [.029,.137,.16,paint,0,.021]
+  ])
+  return [body.finish(),thigh.finish(),shin.finish()]
 }
 
 function colossus({paint, trim, shell, enemy}) {

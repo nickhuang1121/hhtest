@@ -10,7 +10,7 @@ const eye = u=>u.p.clone().add(new V(0,u.kind==='boss'?5.4:1.7,0))
 const dir = yaw=>new V(sin(yaw),0,-cos(yaw))
 const unit = (kind,x,z,hp)=>({
   kind,p:new V(x,ground(x,z),z),hp,max:hp,cd:1+random()*2.8,
-  yaw:0,pitch:0,speed:0,recoil:0,flash:0,drift:random()*6.28,stun:0
+  yaw:0,pitch:0,speed:0,recoil:0,linger:0,flash:0,drift:random()*6.28,stun:0
 })
 
 // Planar occlusion is shared by aim assist, the AI and incoming energy bolts.
@@ -45,7 +45,7 @@ export class Battle {
     this.t=0
     this.hero=unit('hero',0,38,100)
     this.allies=[unit('ally',-5,34,75),unit('ally',6,32,75),unit('ally',-9,29,75)]
-    this.foes=[]
+    this.foes=[];this.enlisted=0
     this.bolts=[]
     this.marks=[]
     this.stage=0
@@ -69,7 +69,7 @@ export class Battle {
     this.spawned=this.foes.length
   }
   enemy(x,z,boss=false) {
-    const e=unit(boss?'boss':'foe',x,z,(boss?2050:80)*[.8,1,1.22][this.level])
+    const e=unit(boss?'boss':this.enlisted++%3===1?'elite':'foe',x,z,(boss?2050:80)*[.8,1,1.22][this.level])
     e.yaw=Math.PI
     e.volley=4
     move(e,new V(),boss?3:.8)
@@ -193,7 +193,7 @@ export class Battle {
       const v=e?eye(e).sub(eye(a)):dir(h.yaw)
       a.yaw=atan2(v.x,-v.z);a.pitch=atan2(v.y,hypot(v.x,v.z))
       if((a.cd-=dt)<=0 && e) {
-        a.recoil=1
+        a.recoil=1;a.linger=.61
         a.cd=.8+random()*.8
         this.emit('shot',a,eye(e),e)
         this.damage(e,6,'ally')
@@ -225,9 +225,9 @@ export class Battle {
       if((e.cd-=dt)<=0 && dist<48 && sight) {
         const target=(!boss && random()<.35 && this.allies.find(a=>a.hp>0 && distance(e.p,a.p)<dist))||h
         e.cd=boss?(e.hp<e.max*.5?.7:1.1):1.85+random()*1.8
-        e.recoil=1
+        e.recoil=1;e.linger=.61
         for(let i=boss?-1:0;i<=(boss?1:0);i++) {
-          const start=eye(e).addScaledVector(dir(e.yaw),boss?3.8:1.4).addScaledVector(dir(e.yaw+Math.PI/2),boss?2.6:.8)
+          const start=eye(e).addScaledVector(dir(e.yaw),boss?3.8:1.4).addScaledVector(dir(e.yaw+Math.PI/2),boss?-2.65:e.kind==='elite'?-.73:-.1)
           const v=eye(target).sub(start)
           v.x+=(random()-.5)*1.35
           v.z+=(random()-.5)*1.35
@@ -279,6 +279,7 @@ export class Battle {
     for(const u of [h,...this.allies,...this.foes]){
       u.recoil=max(0,u.recoil-7.8*dt)
       u.flash=max(0,u.flash-dt)
+      u.linger=max(0,u.linger-dt)
     }
     h.yaw=keys.yaw
     h.pitch=keys.pitch

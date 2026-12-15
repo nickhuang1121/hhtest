@@ -11,7 +11,7 @@ button:focus-visible{outline:2px solid white;outline-offset:3px}
 button svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
 button:active{transform:scale(.96)}
 #home{background:#090e13}
-.art{background:linear-gradient(0deg,#04070ad9,transparent 18%,transparent 88%,#080d113b),linear-gradient(90deg,#070d11ac,#050b115e 33%,transparent 61%),url('/knight.webp') center 38%/cover no-repeat}
+.art{background:linear-gradient(0deg,#04070ad9,transparent 18%,transparent 88%,#080d113b),linear-gradient(90deg,#070d11ac,#050b115e 33%,transparent 61%),url('/centurion.webp') center 38%/cover no-repeat}
 .brand,.footer,#tools,.intro{position:absolute;left:6.6%;display:flex;align-items:center}
 .brand,#tools{top:max(4.8%,env(safe-area-inset-top));height:44px}
 .brand{gap:13px;font:600 clamp(12px,1.08vw,19px) var(--mono);letter-spacing:.22em;color:#f2f1ea}
@@ -107,7 +107,7 @@ kbd{border:1px solid #ffffff73;border-radius:3px;padding:2px 5px;display:inline-
   #hint{bottom:19%}
 }
 @media(max-aspect-ratio: 3/4){
-  .art{background-image:linear-gradient(0deg,#03070cef,transparent 80%),linear-gradient(90deg,#060b1090,transparent),url('/knight.webp');background-position:66% center}
+  .art{background-image:linear-gradient(0deg,#03070cef,transparent 80%),linear-gradient(90deg,#060b1090,transparent),url('/centurion.webp');background-position:66% center}
   h1{width:78vw}
   .intro{top:57%}
   .intro nav{margin-top:6vh;width:66vw}
@@ -181,3 +181,45 @@ h1{gap:0;width:max-content;filter:drop-shadow(0 5px 8px #020508b5)}
 }
 #view{background:#0a0e10}
 #film:before,#game:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 46%,rgba(12,7,4,.38));pointer-events:none}
+
+#gallery{cursor:grab;background:linear-gradient(#060a0d6b,transparent 16%,transparent 76%,#05080bb0);--gap:max(3.6vw,16px);--size:clamp(40px,5.9vh,58px)}
+#gallery:active{cursor:grabbing}
+#gallery header,#exitGallery,.modelChooser,.modelTips,#suitList,.turntable{position:absolute;display:flex;align-items:center}
+#gallery header,#exitGallery{top:max(4vh,env(safe-area-inset-top))}
+#gallery header{left:var(--gap);line-height:1.35;gap:16px;font:900 clamp(16px,2.3vh,28px) 'Noto Serif TC',serif;letter-spacing:.25em;color:#ecdfc2}
+#gallery header img{width:var(--size)}
+#gallery header small{display:block;font:600 12px var(--mono);color:#c49b65;margin-top:5px;letter-spacing:.21em}
+#exitGallery,.turntable{right:var(--gap)}
+#suitList,.turntable{flex-direction:column;top:50%;transform:translateY(-50%);gap:9px}
+#suitList{left:var(--gap)}
+#gallery button{width:var(--size);height:var(--size);letter-spacing:0;border:1px solid #d9be933e;color:#ddd0bb;background:#0d121755;font-weight:500}
+#gallery #suitList button{font:800 18px Cinzel,serif;position:relative;background:linear-gradient(135deg,#14181d51,#090c1082),var(--swatch);border-bottom:3px solid var(--edge);text-shadow:0 1px 4px #000;color:white}
+#gallery #suitList button[aria-current=true]{outline:1px solid #f1cb8e;outline-offset:3px}
+#gallery button:hover,#gallery button[aria-pressed=true]{color:#ffdaa2;background-color:#463627a8;border-color:#d2ad70}
+#gallery #suitList button:hover{filter:brightness(1.4)}
+#bigger,#smaller{font:500 23px Arial,sans-serif}
+.modelChooser,.modelTips{left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;text-shadow:0 2px 9px #000}
+.modelChooser{bottom:5.2%;gap:1.6vw}
+.modelChooser>div{min-width:clamp(166px,28vh,362px)}
+.modelChooser small{display:block;font:600 clamp(12px,1.7vh,20px) var(--mono);color:#eac08b;letter-spacing:.2em}
+.modelChooser strong{display:block;font:900 clamp(22px,3.65vh,52px) 'Noto Serif TC',serif;letter-spacing:.2em;padding-left:.2em;color:#f4e7cf}
+#gallery .modelChooser button{border:none;color:#d8b780;background:none}
+#gallery .modelChooser button:hover{color:white}
+.modelTips{bottom:1.85%;color:#b6b8b6;letter-spacing:.16em;font-size:clamp(11px,1.35vh,17px);font-weight:400}
+@media(max-aspect-ratio:4/5){
+  #gallery{--size:40px;--gap:14px}
+  #suitList,.turntable{flex-direction:row;transform:translateX(-50%);left:50%;width:max-content}
+  #suitList{top:13%;gap:11px}
+  .turntable{top:auto;bottom:16%}
+  .modelChooser{bottom:6%}
+  .modelTips{bottom:2.9%}
+}
+@media(max-height:550px){
+  .intro nav{gap:3px;margin-top:2vh}
+  .intro nav button{height:min(9.4vh,39px)}
+  .modelTips{display:none}
+  .modelChooser{bottom:2%}
+  #gallery{--size:36px}
+  #gallery header img{display:none}
+  #suitList,.turntable{gap:8px}
+}
